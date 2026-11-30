@@ -1,0 +1,698 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pre-ordine merchandising | Associazione Ss. Pietro e Paolo</title>
+<meta name="description" content="Pre-ordine del merchandising riservato ai soci dell'Associazione Ss. Pietro e Paolo.">
+<meta property="og:title" content="Collezione Ss. Pietro e Paolo">
+<meta property="og:description" content="Pre-ordine del merchandising riservato ai soci.">
+<meta property="og:image" content="anteprima.jpg">
+<meta property="og:type" content="website">
+<link rel="icon" href="stemma.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Impianto: catalogo a schede su griglia, scheda prodotto a pannello, riepilogo fisso in basso */
+:root{
+  --carta:#FBFAF8;
+  --carta-2:#F2F0EA;
+  --inchiostro:#1A2134;
+  --inchiostro-2:#5E6372;
+  --filo:#DCD8CE;
+  --oro:#9A7A32;
+  --rosso:#8E1B23;
+  --ombra:0 1px 2px rgba(26,33,52,.06), 0 8px 24px rgba(26,33,52,.07);
+  --display:"EB Garamond", "Iowan Old Style", Palatino, Georgia, serif;
+  --testo:"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  --raggio:4px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --carta:#13151D; --carta-2:#1B1E28; --inchiostro:#E9E7E1; --inchiostro-2:#9A9CA6;
+    --filo:#2C303C; --oro:#C8A353; --rosso:#C2555C;
+    --ombra:0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35);
+    color-scheme:dark;
+  }
+}
+
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html,body{margin:0}
+img{max-width:100%}
+body{background:var(--carta); color:var(--inchiostro); font-family:var(--testo); font-size:15px; line-height:1.55;
+     padding-bottom:124px; -webkit-font-smoothing:antialiased}
+.gutter{padding-left:max(16px, env(safe-area-inset-left,0px)); padding-right:max(16px, env(safe-area-inset-right,0px))}
+.wrap{max-width:1120px; margin:0 auto}
+
+header.testata{background:var(--carta-2); border-bottom:1px solid var(--filo)}
+header.testata .wrap{padding-block:40px 34px; display:flex; flex-direction:column; align-items:center; text-align:center; gap:14px}
+.stemma{width:82px; height:92px; background:currentColor;
+  -webkit-mask:url(stemma.svg) center/contain no-repeat; mask:url(stemma.svg) center/contain no-repeat}
+.motto{font-family:var(--display); font-size:13px; letter-spacing:.34em; text-transform:uppercase; color:var(--oro); margin:0}
+h1{font-family:var(--display); font-weight:500; font-size:clamp(28px,6vw,40px); line-height:1.12; margin:0; text-wrap:balance}
+.sottotitolo{font-family:var(--display); font-size:17px; color:var(--inchiostro-2); margin:0; max-width:46ch}
+.filetto{width:58px; height:1px; background:var(--oro); opacity:.8}
+
+.nota{max-width:70ch; margin:26px auto 0; font-size:13.5px; color:var(--inchiostro-2);
+      border:1px solid var(--filo); border-radius:var(--raggio); padding:12px 16px; background:var(--carta)}
+.nota strong{color:var(--inchiostro); font-weight:600}
+.allarme{max-width:70ch; margin:26px auto 0; font-size:13.5px; color:var(--rosso);
+      border:1px solid var(--rosso); border-radius:var(--raggio); padding:12px 16px; background:var(--carta)}
+
+main .wrap{padding-block:34px 10px}
+.sezione{font-family:var(--display); font-size:12px; letter-spacing:.26em; text-transform:uppercase;
+         color:var(--inchiostro-2); margin:26px 0 14px; display:flex; align-items:center; gap:14px}
+.sezione::after{content:""; flex:1; height:1px; background:var(--filo)}
+.griglia{display:grid; grid-template-columns:repeat(auto-fill, minmax(230px,1fr)); gap:18px; margin:0; padding:0; list-style:none}
+.scheda{position:relative; display:flex; flex-direction:column; min-width:0; text-align:left; width:100%;
+        background:var(--carta-2); border:1px solid var(--filo); border-radius:var(--raggio);
+        padding:0; font:inherit; color:inherit; cursor:pointer; overflow:hidden;
+        transition:border-color .16s ease, box-shadow .16s ease, transform .16s ease}
+.scheda:hover{border-color:var(--oro); box-shadow:var(--ombra); transform:translateY(-2px)}
+.scheda:focus-visible{outline:2px solid var(--oro); outline-offset:3px}
+.scheda img{display:block; width:100%; height:auto; aspect-ratio:4/3; object-fit:cover}
+.scheda .corpo{padding:13px 15px 15px; display:flex; flex-direction:column; gap:3px; flex:1}
+.scheda h3{font-family:var(--display); font-size:19px; font-weight:500; margin:0; line-height:1.2}
+.scheda .fin{font-size:12.5px; color:var(--inchiostro-2); min-height:2.6em}
+.scheda .riga{display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin-top:7px}
+.prezzo{font-family:var(--display); font-size:19px; color:var(--oro); font-variant-numeric:tabular-nums}
+.azione{font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--inchiostro-2)}
+.pallino{position:absolute; top:10px; right:10px; min-width:26px; height:26px; padding:0 7px; border-radius:13px;
+         background:var(--inchiostro); color:var(--carta); font-size:12.5px; font-weight:600;
+         display:flex; align-items:center; justify-content:center; font-variant-numeric:tabular-nums}
+
+.velo{position:fixed; inset:0; background:rgba(12,15,24,.55); display:flex; align-items:flex-end; justify-content:center;
+      z-index:40}
+@media (min-width:720px){ .velo{align-items:center; padding:24px} }
+.pannello{background:var(--carta); border:1px solid var(--filo); border-radius:var(--raggio) var(--raggio) 0 0;
+          width:100%; max-width:640px; max-height:92vh; overflow-y:auto; box-shadow:var(--ombra);
+          padding-bottom:max(18px, env(safe-area-inset-bottom,0px))}
+@media (min-width:720px){ .pannello{border-radius:var(--raggio)} }
+.pannello img{display:block; width:100%; height:auto; aspect-ratio:4/3; object-fit:cover}
+.pannello .dentro{padding:18px max(18px, env(safe-area-inset-left,0px)) 4px max(18px, env(safe-area-inset-right,0px))}
+.pannello h2{font-family:var(--display); font-weight:500; font-size:27px; margin:0 0 4px; line-height:1.15}
+.pannello .descr{color:var(--inchiostro-2); font-size:14px; margin:0 0 4px}
+.pannello .spec{font-size:13px; color:var(--inchiostro-2); margin:0}
+.pannello .prezzo{display:block; margin:12px 0 2px; font-size:24px}
+.campo{margin-top:18px}
+.etichetta{display:block; font-size:11.5px; letter-spacing:.14em; text-transform:uppercase;
+       color:var(--inchiostro-2); margin-bottom:8px}
+.taglie{display:flex; flex-wrap:wrap; gap:8px}
+.taglia{min-width:52px; padding:9px 12px; border:1px solid var(--filo); background:var(--carta-2);
+        border-radius:var(--raggio); font:inherit; font-size:14px; color:inherit; cursor:pointer}
+.taglia[aria-pressed="true"]{background:var(--inchiostro); color:var(--carta); border-color:var(--inchiostro)}
+.taglia:focus-visible{outline:2px solid var(--oro); outline-offset:2px}
+.stepper{display:flex; align-items:center; border:1px solid var(--filo); border-radius:var(--raggio);
+         width:max-content; background:var(--carta-2); overflow:hidden}
+.stepper button{width:46px; height:44px; border:0; background:transparent; font:inherit; font-size:20px;
+                color:inherit; cursor:pointer; line-height:1}
+.stepper button:hover{background:var(--filo)}
+.stepper button:focus-visible{outline:2px solid var(--oro); outline-offset:-2px}
+.stepper input{width:62px; height:44px; border:0; border-left:1px solid var(--filo); border-right:1px solid var(--filo);
+               background:transparent; color:inherit; font:inherit; font-size:16px; text-align:center;
+               font-variant-numeric:tabular-nums; -moz-appearance:textfield}
+.stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{-webkit-appearance:none; margin:0}
+.bottoni{display:flex; gap:10px; flex-wrap:wrap; margin:22px 0 18px}
+.btn{font:inherit; font-size:14px; padding:12px 22px; border-radius:var(--raggio); cursor:pointer;
+     border:1px solid var(--inchiostro); background:var(--inchiostro); color:var(--carta); letter-spacing:.02em}
+.btn:hover{opacity:.9}
+.btn:focus-visible{outline:2px solid var(--oro); outline-offset:2px}
+.btn.secondario{background:transparent; color:var(--inchiostro); border-color:var(--filo)}
+.btn.oro{background:var(--oro); border-color:var(--oro); color:#fff}
+.btn[disabled]{opacity:.45; cursor:default}
+.avviso-taglia{font-size:13px; color:var(--rosso); margin:0 0 10px}
+
+.barra{position:fixed; left:0; right:0; bottom:0; z-index:30; background:var(--carta-2);
+       border-top:1px solid var(--filo); padding-bottom:env(safe-area-inset-bottom,0px)}
+.barra .wrap{display:flex; align-items:center; justify-content:space-between; gap:14px; padding-block:12px; flex-wrap:wrap}
+.conto{display:flex; flex-direction:column; gap:1px; min-width:0}
+.conto .pezzi{font-size:12.5px; color:var(--inchiostro-2)}
+.conto .tot{font-family:var(--display); font-size:24px; font-variant-numeric:tabular-nums}
+
+.modulo{border-top:1px solid var(--filo); background:var(--carta-2)}
+.modulo .wrap{padding-block:34px 44px}
+.modulo h2{font-family:var(--display); font-weight:500; font-size:28px; margin:0 0 6px}
+.modulo p.intro{color:var(--inchiostro-2); margin:0 0 22px; max-width:60ch}
+.lista{list-style:none; margin:0 0 22px; padding:0; border-top:1px solid var(--filo)}
+.lista li{display:flex; align-items:baseline; justify-content:space-between; gap:12px;
+          padding:10px 0; border-bottom:1px solid var(--filo); font-size:14px}
+.lista .q{color:var(--inchiostro-2); font-variant-numeric:tabular-nums; white-space:nowrap}
+.lista .v{font-variant-numeric:tabular-nums; white-space:nowrap}
+.lista .tolgo{border:0; background:transparent; color:var(--inchiostro-2); cursor:pointer; font:inherit;
+              font-size:13px; text-decoration:underline; padding:0}
+.campi{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px; margin-bottom:18px}
+.campi label, .campo-lungo label{display:block; font-size:11.5px; letter-spacing:.14em; text-transform:uppercase;
+       color:var(--inchiostro-2); margin-bottom:6px}
+input[type=text], input[type=email], input[type=tel], textarea{
+  width:100%; padding:11px 12px; border:1px solid var(--filo); border-radius:var(--raggio);
+  background:var(--carta); color:var(--inchiostro); font:inherit; font-size:16px}
+input:focus-visible, textarea:focus-visible{outline:2px solid var(--oro); outline-offset:1px}
+textarea{min-height:84px; resize:vertical}
+.campo-lungo{margin-bottom:18px}
+.trappola{position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden}
+.consenso{display:flex; gap:10px; align-items:flex-start; font-size:13.5px; color:var(--inchiostro-2); margin-bottom:20px}
+.consenso input{margin-top:3px; accent-color:var(--oro)}
+.privacy{font-size:12.5px; color:var(--inchiostro-2); margin:0 0 20px; max-width:70ch}
+.esito{font-size:14px; margin:14px 0 0}
+.esito.ko{color:var(--rosso)}
+.riquadro-esito{border:1px solid var(--oro); border-radius:var(--raggio); padding:18px; background:var(--carta)}
+.riquadro-esito h3{font-family:var(--display); font-weight:500; font-size:22px; margin:0 0 6px}
+pre.riepilogo{white-space:pre-wrap; font-family:var(--testo); font-size:13px; background:var(--carta);
+     border:1px solid var(--filo); border-radius:var(--raggio); padding:14px; overflow-x:auto; margin:0 0 14px}
+footer.piede{border-top:1px solid var(--filo)}
+footer.piede .wrap{padding-block:22px 30px; text-align:center; color:var(--inchiostro-2); font-size:12.5px}
+footer.piede .motto{margin-bottom:6px}
+@media (prefers-reduced-motion: reduce){ *{transition:none !important} }
+</style>
+</head>
+<body>
+
+<header class="testata">
+  <div class="wrap gutter">
+    <div class="stemma" role="img" aria-label="Stemma dell'Associazione Ss. Pietro e Paolo"></div>
+    <p class="motto">Fide constamus avita</p>
+    <h1>Collezione dell'Associazione Ss. Pietro e Paolo</h1>
+    <div class="filetto"></div>
+    <p class="sottotitolo">Pre-ordine riservato ai soci. Scegli gli articoli, indica la taglia dove serve e lascia i tuoi dati: ti ricontattiamo per la conferma, il pagamento e il ritiro.</p>
+  </div>
+</header>
+
+<main>
+  <div class="wrap gutter">
+    <div class="allarme" id="non-configurato" hidden>
+      La pagina non è ancora collegata al database: gli invii non verranno salvati. Apri index.html e compila i due valori in cima allo script.
+    </div>
+
+    <div class="nota">Il pre-ordine non è un acquisto e non impegna al pagamento: serve a capire quanti pezzi ordinare per ogni articolo e taglia. <strong>In ogni ordine trovi in omaggio un segnalibro e un adesivo dell'Associazione.</strong></div>
+
+    <h2 class="sezione">Abbigliamento</h2>
+    <ul class="griglia" id="g-abbigliamento"></ul>
+
+    <h2 class="sezione">Accessori</h2>
+    <ul class="griglia" id="g-accessori"></ul>
+  </div>
+</main>
+
+<section class="modulo" id="modulo">
+  <div class="wrap gutter">
+    <h2>Il tuo pre-ordine</h2>
+    <p class="intro" id="intro-modulo">Non hai ancora scelto nulla. Tocca una scheda qui sopra per aggiungere un articolo.</p>
+
+    <ul class="lista" id="lista" hidden></ul>
+
+    <form id="form" hidden novalidate>
+      <div class="campi">
+        <div><label for="f-nome">Nome</label><input type="text" id="f-nome" name="nome" autocomplete="given-name" maxlength="80" required></div>
+        <div><label for="f-cognome">Cognome</label><input type="text" id="f-cognome" name="cognome" autocomplete="family-name" maxlength="80" required></div>
+        <div><label for="f-email">Email</label><input type="email" id="f-email" name="email" autocomplete="email" maxlength="120" required></div>
+        <div><label for="f-tel">Telefono (facoltativo)</label><input type="tel" id="f-tel" name="telefono" autocomplete="tel" maxlength="40"></div>
+      </div>
+      <div class="campo-lungo">
+        <label for="f-note">Note (facoltative)</label>
+        <textarea id="f-note" name="note" maxlength="1000" placeholder="Dubbi sulle taglie, richieste particolari, quando puoi passare a ritirare."></textarea>
+      </div>
+      <div class="trappola" aria-hidden="true">
+        <label for="f-sito">Non compilare questo campo</label>
+        <input type="text" id="f-sito" name="sito" tabindex="-1" autocomplete="off">
+      </div>
+      <label class="consenso" for="f-ok">
+        <input type="checkbox" id="f-ok" name="conferma">
+        <span>Confermo di voler pre-ordinare gli articoli indicati e di essere ricontattato dall'Associazione per il pagamento e il ritiro.</span>
+      </label>
+      <p class="privacy">I dati che lasci servono soltanto a gestire questo pre-ordine e a ricontattarti. Non vengono usati per altro e non vengono ceduti a nessuno.</p>
+      <div class="bottoni" style="margin-top:0">
+        <button type="submit" class="btn oro" id="b-invia">Invia il pre-ordine</button>
+        <button type="button" class="btn secondario" id="b-svuota">Svuota</button>
+      </div>
+      <p class="esito" id="esito" hidden></p>
+    </form>
+
+    <div id="fallback" hidden>
+      <div class="riquadro-esito">
+        <h3>Copia il riepilogo</h3>
+        <p class="intro">L'invio non è riuscito. Copia il riepilogo e mandalo all'Associazione, lo registriamo noi.</p>
+        <pre class="riepilogo" id="pre-riepilogo"></pre>
+        <div class="bottoni" style="margin:0">
+          <button type="button" class="btn" id="b-copia">Copia il riepilogo</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="inviato" hidden>
+      <div class="riquadro-esito">
+        <h3>Pre-ordine registrato</h3>
+        <p class="intro">Grazie. Ti scriviamo per la conferma e per le modalità di ritiro.</p>
+        <pre class="riepilogo" id="pre-inviato"></pre>
+        <div class="bottoni" style="margin:0">
+          <button type="button" class="btn secondario" id="b-nuovo">Fai un altro pre-ordine</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="piede">
+  <div class="wrap gutter">
+    <p class="motto">Fide constamus avita</p>
+    <p>Associazione Ss. Pietro e Paolo &middot; Città del Vaticano</p>
+  </div>
+</footer>
+
+<div class="barra" id="barra">
+  <div class="wrap gutter">
+    <div class="conto">
+      <span class="pezzi" id="b-pezzi">Nessun articolo selezionato</span>
+      <span class="tot" id="b-tot">0 €</span>
+    </div>
+    <button type="button" class="btn" id="b-vai" disabled>Vai al pre-ordine</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ======================================================================
+     DA COMPILARE UNA VOLTA SOLA.
+     Li trovi nel progetto Supabase dell'Associazione, in
+     Project Settings > API (oppure Data API).
+     La chiave pubblicabile (anon / publishable) e fatta per stare qui:
+     non e un segreto, e le regole RLS del database permettono solo di
+     inserire un pre-ordine, non di leggere quelli degli altri.
+     ====================================================================== */
+  var SUPABASE_URL = "";   // es. "https://abcdefgh.supabase.co"
+  var SUPABASE_KEY = "";   // es. "sb_publishable_..." oppure la anon key
+  /* ===================================================================== */
+
+  var TAGLIE = ["S","M","L","XL","2XL"];
+
+  var PRODOTTI = [
+    {id:"polo", gruppo:"abbigliamento", nome:"Polo bianca", prezzo:30, taglie:true,
+     descr:"Piqué di cotone 200 g, bianca.", spec:"Stemma ricamato in nero sul petto, 40 mm."},
+    {id:"t_shirt", gruppo:"abbigliamento", nome:"T-shirt nera", prezzo:20, taglie:true,
+     descr:"Cotone 180 g, nera.", spec:"Stemma stampato in bianco sul petto, 45 mm."},
+    {id:"felpa_con_cappuccio", gruppo:"abbigliamento", nome:"Felpa con cappuccio", prezzo:45, taglie:true,
+     descr:"Cotone e poliestere 280 g, blu navy.", spec:"Stemma stampato in bianco sul petto, 50 mm."},
+    {id:"felpa_con_mezza_zip", gruppo:"abbigliamento", nome:"Felpa con mezza zip", prezzo:35, taglie:true,
+     descr:"Poliestere e cotone 295 g, blu navy.", spec:"Stemma ricamato in bianco sul petto, 50 mm."},
+    {id:"cravatta", gruppo:"accessori", nome:"Cravatta blu", prezzo:20, taglie:false,
+     descr:"Poliestere, blu navy.", spec:"Stemma ricamato in oro nel riquadro inferiore, 25 mm."},
+    {id:"sciarpa_in_maglia_nera", gruppo:"accessori", nome:"Sciarpa nera", prezzo:20, taglie:false,
+     descr:"Maglia acrilica 135 g, 180 x 25 cm.", spec:"Stemma ricamato in oro su una estremità, 70 mm."},
+    {id:"cappellino", gruppo:"accessori", nome:"Cappellino bianco", prezzo:10, taglie:false,
+     descr:"Cotone e poliestere, visiera, chiusura regolabile.", spec:"Stemma ricamato sul fronte, 45 mm."},
+    {id:"zaino", gruppo:"accessori", nome:"Zaino nero", prezzo:25, taglie:false,
+     descr:"Poliestere, tasca frontale con zip.", spec:"Stemma ricamato in bianco al centro della tasca, 45 mm."},
+    {id:"zaino_antifurto", gruppo:"accessori", nome:"Zaino antifurto", prezzo:45, taglie:false,
+     descr:"Tessuto tecnico, chiusura antifurto, scomparto per portatile da 15 pollici.", spec:"Stemma stampato in bianco sul fronte, 50 mm."},
+    {id:"bottiglia_termica", gruppo:"accessori", nome:"Bottiglia termica rossa", prezzo:25, taglie:false,
+     descr:"Acciaio inossidabile, doppia parete.", spec:"Stemma stampato in bianco sul corpo, 50 mm."},
+    {id:"tazza", gruppo:"accessori", nome:"Tazza in ceramica", prezzo:10, taglie:false,
+     descr:"Ceramica bianca, 350 ml.", spec:"Stemma e motto stampati su un lato."},
+    {id:"penna_in_alluminio", gruppo:"accessori", nome:"Penna in alluminio", prezzo:2, taglie:false,
+     descr:"Alluminio anodizzato rosso, finiture cromate.", spec:"Motto lungo il fusto e stemma, stampati in bianco."},
+    {id:"ombrello", gruppo:"accessori", nome:"Ombrello nero", prezzo:20, taglie:false,
+     descr:"Apertura automatica, otto spicchi.", spec:"Stemma stampato in bianco su uno spicchio, 90 mm."}
+  ];
+
+  var IDX = {};
+  PRODOTTI.forEach(function(p){ IDX[p.id] = p; });
+
+  var carrello = {};
+  var inviato = false;
+  var configurato = /^https:\/\/.+\.supabase\.co\/?$/.test(SUPABASE_URL) && SUPABASE_KEY.length > 20;
+
+  function euro(n){ return n.toLocaleString("it-IT") + " €"; }
+  function chiave(id, taglia){ return id + "|" + (taglia || ""); }
+  function val(id){ var el = document.getElementById(id); return el ? el.value.trim() : ""; }
+
+  function righe(){
+    return Object.keys(carrello).map(function(k){
+      var r = carrello[k], p = IDX[r.id];
+      return { id:r.id, nome:p.nome, taglia:r.taglia || "", qta:r.qta, prezzo:p.prezzo, totale:p.prezzo * r.qta };
+    }).sort(function(a,b){
+      return PRODOTTI.indexOf(IDX[a.id]) - PRODOTTI.indexOf(IDX[b.id]) || a.taglia.localeCompare(b.taglia);
+    });
+  }
+  function pezzi(){ return righe().reduce(function(s,r){ return s + r.qta; }, 0); }
+  function totale(){ return righe().reduce(function(s,r){ return s + r.totale; }, 0); }
+
+  function testoRiepilogo(){
+    var r = righe();
+    if (!r.length) return "";
+    var out = r.map(function(x){
+      return "- " + x.nome + (x.taglia ? " (taglia " + x.taglia + ")" : "") + " x" + x.qta + "  " + euro(x.totale);
+    });
+    out.push("");
+    out.push("Totale: " + pezzi() + (pezzi() === 1 ? " pezzo" : " pezzi") + ", " + euro(totale()));
+    var n = val("f-nome"), c = val("f-cognome"), e = val("f-email"), t = val("f-tel"), nt = val("f-note");
+    if (n || c || e || t || nt){
+      out.push("");
+      if (n || c) out.push("Nome: " + (n + " " + c).trim());
+      if (e) out.push("Email: " + e);
+      if (t) out.push("Telefono: " + t);
+      if (nt) out.push("Note: " + nt);
+    }
+    return out.join("\n");
+  }
+
+  function salvaBozza(){
+    try{
+      localStorage.setItem("sspp-bozza", JSON.stringify({
+        carrello: carrello,
+        dati: { nome:val("f-nome"), cognome:val("f-cognome"), email:val("f-email"),
+                telefono:val("f-tel"), note:val("f-note") }
+      }));
+    }catch(e){}
+  }
+  function leggiBozza(){
+    try{
+      var g = localStorage.getItem("sspp-bozza");
+      if (!g) return;
+      var d = JSON.parse(g);
+      if (d && d.carrello) carrello = d.carrello;
+      if (d && d.dati){
+        var m = {"f-nome":d.dati.nome, "f-cognome":d.dati.cognome, "f-email":d.dati.email,
+                 "f-tel":d.dati.telefono, "f-note":d.dati.note};
+        Object.keys(m).forEach(function(k){
+          var el = document.getElementById(k);
+          if (el && m[k]) el.value = m[k];
+        });
+      }
+    }catch(e){}
+  }
+
+  function scheda(p){
+    var li = document.createElement("li");
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "scheda"; b.setAttribute("data-id", p.id);
+
+    var img = document.createElement("img");
+    img.src = "img/" + p.id + ".jpg";
+    img.alt = p.nome + " con lo stemma dell'Associazione";
+    img.loading = "lazy"; img.decoding = "async";
+    b.appendChild(img);
+
+    var corpo = document.createElement("div"); corpo.className = "corpo";
+    var h = document.createElement("h3"); h.textContent = p.nome; corpo.appendChild(h);
+    var f = document.createElement("div"); f.className = "fin"; f.textContent = p.descr; corpo.appendChild(f);
+    var riga = document.createElement("div"); riga.className = "riga";
+    var pr = document.createElement("span"); pr.className = "prezzo"; pr.textContent = euro(p.prezzo);
+    var az = document.createElement("span"); az.className = "azione";
+    az.textContent = p.taglie ? "Taglia e quantità" : "Scegli la quantità";
+    riga.appendChild(pr); riga.appendChild(az); corpo.appendChild(riga);
+    b.appendChild(corpo);
+
+    var pal = document.createElement("span");
+    pal.className = "pallino"; pal.hidden = true; pal.setAttribute("data-pallino", p.id);
+    b.appendChild(pal);
+
+    b.addEventListener("click", function(){ apri(p.id); });
+    li.appendChild(b);
+    return li;
+  }
+
+  function costruisciGriglia(){
+    var ga = document.getElementById("g-abbigliamento");
+    var gc = document.getElementById("g-accessori");
+    PRODOTTI.forEach(function(p){ (p.gruppo === "abbigliamento" ? ga : gc).appendChild(scheda(p)); });
+  }
+
+  function aggiornaPallini(){
+    PRODOTTI.forEach(function(p){
+      var n = Object.keys(carrello).reduce(function(s,k){
+        return s + (carrello[k].id === p.id ? carrello[k].qta : 0);
+      }, 0);
+      var el = document.querySelector('[data-pallino="' + p.id + '"]');
+      if (!el) return;
+      el.hidden = n === 0;
+      el.textContent = n ? String(n) : "";
+    });
+  }
+
+  var veloAperto = null, ultimoFocus = null;
+
+  function apri(id){
+    var p = IDX[id];
+    ultimoFocus = document.activeElement;
+
+    var velo = document.createElement("div");
+    velo.className = "velo";
+    velo.setAttribute("role", "dialog");
+    velo.setAttribute("aria-modal", "true");
+    velo.setAttribute("aria-label", p.nome);
+
+    var pan = document.createElement("div"); pan.className = "pannello";
+    var img = document.createElement("img");
+    img.src = "img/" + p.id + ".jpg";
+    img.alt = p.nome + " con lo stemma dell'Associazione";
+    pan.appendChild(img);
+
+    var dentro = document.createElement("div"); dentro.className = "dentro";
+    var h = document.createElement("h2"); h.textContent = p.nome; dentro.appendChild(h);
+    var d = document.createElement("p"); d.className = "descr"; d.textContent = p.descr; dentro.appendChild(d);
+    var s = document.createElement("p"); s.className = "spec"; s.textContent = p.spec; dentro.appendChild(s);
+    var pr = document.createElement("span"); pr.className = "prezzo"; pr.textContent = euro(p.prezzo) + " per i soci";
+    dentro.appendChild(pr);
+
+    var tagliaScelta = null, bottoniTaglia = [];
+    var avviso = document.createElement("p");
+    avviso.className = "avviso-taglia"; avviso.hidden = true;
+    avviso.textContent = "Scegli una taglia prima di aggiungere l'articolo.";
+
+    if (p.taglie){
+      var ct = document.createElement("div"); ct.className = "campo";
+      var et = document.createElement("span"); et.className = "etichetta"; et.textContent = "Taglia"; ct.appendChild(et);
+      var box = document.createElement("div"); box.className = "taglie";
+      TAGLIE.forEach(function(t){
+        var bt = document.createElement("button");
+        bt.type = "button"; bt.className = "taglia"; bt.textContent = t;
+        bt.setAttribute("aria-pressed", "false");
+        bt.addEventListener("click", function(){
+          tagliaScelta = t;
+          bottoniTaglia.forEach(function(x){ x.setAttribute("aria-pressed", x === bt ? "true" : "false"); });
+          avviso.hidden = true;
+          sincronizza();
+        });
+        bottoniTaglia.push(bt); box.appendChild(bt);
+      });
+      ct.appendChild(box); dentro.appendChild(ct);
+    }
+
+    var cq = document.createElement("div"); cq.className = "campo";
+    var eq = document.createElement("label"); eq.className = "etichetta";
+    eq.setAttribute("for", "qta-" + p.id); eq.textContent = "Quantità"; cq.appendChild(eq);
+    var st = document.createElement("div"); st.className = "stepper";
+    var meno = document.createElement("button"); meno.type = "button"; meno.textContent = "−";
+    meno.setAttribute("aria-label", "Riduci la quantità");
+    var num = document.createElement("input"); num.type = "number"; num.id = "qta-" + p.id;
+    num.min = "0"; num.max = "99"; num.step = "1"; num.value = "1"; num.inputMode = "numeric";
+    var piu = document.createElement("button"); piu.type = "button"; piu.textContent = "+";
+    piu.setAttribute("aria-label", "Aumenta la quantità");
+    st.appendChild(meno); st.appendChild(num); st.appendChild(piu);
+    cq.appendChild(st); dentro.appendChild(cq);
+
+    var bb = document.createElement("div"); bb.className = "bottoni";
+    var agg = document.createElement("button"); agg.type = "button"; agg.className = "btn"; agg.textContent = "Aggiungi";
+    var chi = document.createElement("button"); chi.type = "button"; chi.className = "btn secondario"; chi.textContent = "Chiudi";
+    bb.appendChild(agg); bb.appendChild(chi);
+
+    function leggiQta(){
+      var n = parseInt(num.value, 10);
+      if (isNaN(n) || n < 0) n = 0;
+      if (n > 99) n = 99;
+      return n;
+    }
+    function sincronizza(){
+      if (!p.taglie) return;
+      var r = carrello[chiave(p.id, tagliaScelta)];
+      num.value = r ? String(r.qta) : "1";
+      agg.textContent = r ? "Aggiorna" : "Aggiungi";
+    }
+    meno.addEventListener("click", function(){ num.value = String(Math.max(0, leggiQta() - 1)); });
+    piu.addEventListener("click", function(){ num.value = String(Math.min(99, leggiQta() + 1)); });
+
+    if (!p.taglie){
+      var r0 = carrello[chiave(p.id, null)];
+      if (r0){ num.value = String(r0.qta); agg.textContent = "Aggiorna"; }
+    }
+
+    agg.addEventListener("click", function(){
+      if (p.taglie && !tagliaScelta){ avviso.hidden = false; return; }
+      var n = leggiQta();
+      var k = chiave(p.id, p.taglie ? tagliaScelta : null);
+      if (n === 0) delete carrello[k];
+      else carrello[k] = { id:p.id, taglia: p.taglie ? tagliaScelta : "", qta:n };
+      disegna(); salvaBozza(); chiudi();
+    });
+    chi.addEventListener("click", chiudi);
+    velo.addEventListener("click", function(e){ if (e.target === velo) chiudi(); });
+
+    dentro.appendChild(avviso); dentro.appendChild(bb);
+    pan.appendChild(dentro); velo.appendChild(pan);
+    document.body.appendChild(velo);
+    veloAperto = velo;
+    document.body.style.overflow = "hidden";
+    (p.taglie ? bottoniTaglia[0] : num).focus();
+  }
+
+  function chiudi(){
+    if (!veloAperto) return;
+    veloAperto.remove(); veloAperto = null;
+    document.body.style.overflow = "";
+    if (ultimoFocus && ultimoFocus.focus) ultimoFocus.focus();
+  }
+
+  document.addEventListener("keydown", function(e){ if (e.key === "Escape" && veloAperto) chiudi(); });
+
+  function disegna(){
+    aggiornaPallini();
+    var r = righe(), n = pezzi(), t = totale();
+    document.getElementById("b-pezzi").textContent =
+      n === 0 ? "Nessun articolo selezionato" : (n + (n === 1 ? " pezzo" : " pezzi"));
+    document.getElementById("b-tot").textContent = euro(t);
+    document.getElementById("b-vai").disabled = n === 0;
+
+    var lista = document.getElementById("lista");
+    lista.textContent = "";
+    r.forEach(function(x){
+      var li = document.createElement("li");
+      var sx = document.createElement("span");
+      sx.textContent = x.nome + (x.taglia ? " · taglia " + x.taglia : "");
+      var q = document.createElement("span"); q.className = "q"; q.textContent = "× " + x.qta;
+      var v = document.createElement("span"); v.className = "v"; v.textContent = euro(x.totale);
+      var tog = document.createElement("button");
+      tog.type = "button"; tog.className = "tolgo"; tog.textContent = "togli";
+      tog.setAttribute("aria-label", "Togli " + x.nome + (x.taglia ? " taglia " + x.taglia : ""));
+      tog.addEventListener("click", function(){
+        delete carrello[chiave(x.id, x.taglia || null)];
+        disegna(); salvaBozza();
+      });
+      li.appendChild(sx); li.appendChild(q); li.appendChild(v); li.appendChild(tog);
+      lista.appendChild(li);
+    });
+    lista.hidden = r.length === 0;
+
+    var vuoto = r.length === 0;
+    document.getElementById("intro-modulo").textContent = vuoto
+      ? "Non hai ancora scelto nulla. Tocca una scheda qui sopra per aggiungere un articolo."
+      : "Controlla gli articoli e lascia i tuoi dati. Ti ricontattiamo per la conferma, il pagamento e il ritiro.";
+    document.getElementById("form").hidden = vuoto || inviato;
+  }
+
+  costruisciGriglia();
+  leggiBozza();
+  disegna();
+  document.getElementById("non-configurato").hidden = configurato;
+
+  document.getElementById("b-vai").addEventListener("click", function(){
+    document.getElementById("modulo").scrollIntoView({ behavior:"smooth", block:"start" });
+  });
+
+  document.getElementById("b-svuota").addEventListener("click", function(){
+    carrello = {}; disegna(); salvaBozza();
+    window.scrollTo({ top:0, behavior:"smooth" });
+  });
+
+  document.getElementById("b-nuovo").addEventListener("click", function(){
+    inviato = false;
+    carrello = {};
+    ["f-nome","f-cognome","f-email","f-tel","f-note"].forEach(function(id){
+      var el = document.getElementById(id); if (el) el.value = "";
+    });
+    document.getElementById("f-ok").checked = false;
+    document.getElementById("inviato").hidden = true;
+    document.getElementById("fallback").hidden = true;
+    salvaBozza(); disegna();
+    window.scrollTo({ top:0, behavior:"smooth" });
+  });
+
+  ["f-nome","f-cognome","f-email","f-tel","f-note"].forEach(function(id){
+    var el = document.getElementById(id);
+    if (el) el.addEventListener("input", salvaBozza);
+  });
+
+  document.getElementById("b-copia").addEventListener("click", function(){
+    var b = this, testo = testoRiepilogo();
+    function fatto(){ b.textContent = "Copiato"; setTimeout(function(){ b.textContent = "Copia il riepilogo"; }, 2000); }
+    function selezione(){
+      var pre = document.getElementById("pre-riepilogo");
+      var sel = window.getSelection(), rng = document.createRange();
+      rng.selectNodeContents(pre); sel.removeAllRanges(); sel.addRange(rng);
+      b.textContent = "Seleziona e copia";
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(testo).then(fatto, selezione);
+    } else { selezione(); }
+  });
+
+  function mostraFallback(){
+    document.getElementById("pre-riepilogo").textContent = testoRiepilogo();
+    document.getElementById("fallback").hidden = false;
+  }
+
+  document.getElementById("form").addEventListener("submit", function(e){
+    e.preventDefault();
+    var esito = document.getElementById("esito");
+    esito.hidden = false; esito.className = "esito";
+
+    if (val("f-sito")) { return; }   // trappola per i robot
+
+    var nome = val("f-nome"), cognome = val("f-cognome"), email = val("f-email");
+    if (!nome || !cognome || !email){
+      esito.className = "esito ko"; esito.textContent = "Servono nome, cognome ed email."; return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+      esito.className = "esito ko"; esito.textContent = "L'indirizzo email non sembra valido. Controllalo."; return;
+    }
+    if (!document.getElementById("f-ok").checked){
+      esito.className = "esito ko"; esito.textContent = "Spunta la conferma per inviare il pre-ordine."; return;
+    }
+    if (!configurato){
+      esito.className = "esito ko";
+      esito.textContent = "La pagina non è collegata al database. Copia il riepilogo e invialo all'Associazione.";
+      mostraFallback(); return;
+    }
+
+    var bottone = document.getElementById("b-invia");
+    bottone.disabled = true;
+    esito.textContent = "Invio in corso...";
+
+    var corpo = {
+      nome:nome, cognome:cognome, email:email,
+      telefono:val("f-tel") || null, note:val("f-note") || null,
+      righe:righe(), pezzi:pezzi(), totale:totale()
+    };
+
+    fetch(SUPABASE_URL.replace(/\/$/, "") + "/rest/v1/preordini", {
+      method: "POST",
+      headers: {
+        "apikey": SUPABASE_KEY,
+        "Authorization": "Bearer " + SUPABASE_KEY,
+        "Content-Type": "application/json",
+        "Prefer": "return=minimal"
+      },
+      body: JSON.stringify(corpo)
+    }).then(function(res){
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      inviato = true;
+      document.getElementById("pre-inviato").textContent = testoRiepilogo();
+      document.getElementById("inviato").hidden = false;
+      document.getElementById("fallback").hidden = true;
+      esito.hidden = true;
+      try{ localStorage.removeItem("sspp-bozza"); }catch(err){}
+      disegna();
+      document.getElementById("inviato").scrollIntoView({ behavior:"smooth", block:"center" });
+    }).catch(function(){
+      esito.className = "esito ko";
+      esito.textContent = "L'invio non è riuscito. Copia il riepilogo e mandalo all'Associazione.";
+      mostraFallback();
+    }).then(function(){ bottone.disabled = false; });
+  });
+})();
+</script>
+</body>
+</html>
