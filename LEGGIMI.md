@@ -5,7 +5,10 @@ sceglie gli articoli, indica taglia e quantità, lascia nome, cognome, email e
 telefono e invia. Non serve alcun account, né Claude né Google.
 
 ```
-index.html      la pagina (qui dentro vanno i due valori di Supabase)
+index.html      la pagina: struttura e stile
+app.js          prodotti, prezzi e logica (qui dentro vanno i due valori di Supabase)
+vercel.json     impostazioni di sicurezza del sito
+fonts/          i caratteri della pagina, ospitati qui invece che su Google
 schema.sql      da eseguire una volta sola su Supabase
 stemma.svg      lo stemma, usato anche come icona della scheda del browser
 anteprima.jpg   immagine che compare quando il link viene condiviso
@@ -24,9 +27,9 @@ Poi vai in **Project Settings → API**, e copia due valori:
 - **Project URL**, che somiglia a `https://abcdefgh.supabase.co`
 - la **chiave pubblicabile**, `sb_publishable_...`, oppure la `anon` key
 
-## 2. index.html
+## 2. app.js
 
-Apri `index.html` con un editor di testo, cerca in cima allo script le due
+Apri `app.js` con un editor di testo, cerca in cima al file le due
 righe qui sotto e incolla i valori fra le virgolette.
 
 ```js
@@ -40,6 +43,9 @@ nulla. Appena le compili, l'avviso sparisce da solo.
 Quella chiave è fatta per stare in una pagina pubblica, quindi va bene anche se
 il repository è pubblico: è la policy RLS del punto 1 a decidere cosa si può
 fare, e l'unica cosa permessa è inserire un pre-ordine.
+
+Se un giorno cambi progetto Supabase, aggiorna l'indirizzo anche in
+`vercel.json`, alla voce `connect-src`: altrimenti il browser blocca gli invii.
 
 ## 3. GitHub, account GabrieleGusso
 
@@ -70,6 +76,6 @@ Per esportare: nel Table Editor, menu della tabella, **Download as CSV**.
 ## Modifiche successive
 
 Prezzi, descrizioni e articoli stanno nella lista `PRODOTTI` dentro
-`index.html`, in chiaro. Per togliere un articolo basta cancellare la sua riga;
+`app.js`, in chiaro. Per togliere un articolo basta cancellare la sua riga;
 per cambiare un prezzo, cambiare il numero. Le taglie disponibili sono
 nell'elenco `TAGLIE` poco sopra.

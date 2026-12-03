@@ -18,39 +18,53 @@ e dillo a Gabriele.
 
 ## Come funziona
 
-`index.html` contiene tutto: stile, elenco dei prodotti e logica. Chi apre la
-pagina sceglie gli articoli, indica taglia e quantita, lascia nome, cognome,
-email e telefono e invia. L'invio e una POST alla REST API di Supabase con la
-chiave pubblicabile, che sta in chiaro in cima allo script: non e un segreto,
+`index.html` contiene struttura e stile, `app.js` l'elenco dei prodotti e la
+logica. Chi apre la pagina sceglie gli articoli, indica taglia e quantita, lascia
+nome, cognome, email e telefono e invia. L'invio e una POST alla REST API di
+Supabase con la chiave pubblicabile, che sta in chiaro in cima ad `app.js`: non e un segreto,
 perche la policy RLS permette solo di inserire una riga in `preordini` e non di
 leggere, modificare o cancellare nulla.
 
 Niente account richiesto a chi compila, ne Claude ne Google.
 
 ```
-index.html      la pagina, con SUPABASE_URL e SUPABASE_KEY in cima allo script
+index.html      la pagina: struttura e stile
+app.js          prodotti, taglie e logica, con SUPABASE_URL e SUPABASE_KEY in cima
+vercel.json     header di sicurezza, tra cui la Content-Security-Policy
+fonts/          EB Garamond e Inter, ospitati qui, con le licenze OFL
 schema.sql      tabella, RLS e due query comode; da eseguire una volta su Supabase
 stemma.svg      stemma dell'Associazione, usato anche come favicon
 anteprima.jpg   immagine di anteprima per la condivisione del link
-img/            i 13 rendering degli articoli
+img/            le 13 foto degli articoli, 1000x750, sfondo comune
 LEGGIMI.md      le stesse istruzioni, in forma discorsiva
 ```
 
+Online su https://asspp-giovani.vercel.app, repository
+`GabrieleGusso/asspp-giovani`. Il remote e legato all'utente GabrieleGusso
+nell'URL, cosi il push funziona anche se in `gh` e attivo l'account di GUP.
+
+## Sicurezza e privacy
+
+- Nessuna risorsa esterna: niente CDN, font di Google o analytics. L'unica
+  connessione verso terzi e la POST a Supabase.
+- La CSP in `vercel.json` vieta gli script inline: la logica va in `app.js`,
+  mai in un `<script>` dentro `index.html`. Se cambia il progetto Supabase,
+  aggiornare anche `connect-src` nella CSP, o gli invii verranno bloccati.
+- Nel browser si salva solo il carrello, mai i dati personali.
+
 ## Cosa resta da fare
 
-1. Eseguire `schema.sql` nel SQL Editor del progetto Supabase dell'Associazione.
-2. Incollare Project URL e chiave pubblicabile nelle due variabili in cima allo
-   script di `index.html`. Finche sono vuote la pagina mostra un avviso rosso e
-   non salva niente.
-3. Creare il repository `asspp-giovani` su GitHub, account GabrieleGusso, e
-   fare push di questa cartella.
-4. Importare il repository su Vercel, account personale, preset "Other",
-   nessun comando di build. Ogni push su `main` ripubblica da solo.
+- Informativa privacy completa (art. 13 GDPR): servono i dati del titolare.
+- Email di conferma a chi ordina e di avviso all'Associazione, con una Edge
+  Function di Supabase e Resend: serve un dominio dell'Associazione.
+- Limite di invii per email e per IP, da mettere nella stessa Edge Function.
+- Cancellazione automatica dei pre-ordini dopo il periodo di conservazione.
 
 ## Modifiche
 
 Prezzi, descrizioni e articoli stanno nella lista `PRODOTTI` dentro
-`index.html`. Le taglie nell'elenco `TAGLIE` poco sopra. Le immagini in `img/`
-sono rendering gia pronti: non vanno ricompressi.
+`app.js`. Le taglie nell'elenco `TAGLIE` poco sopra. Le immagini in `img/`
+sono gia ritagliate su sfondo comune, con prodotti allineati per categoria:
+una foto nuova va trattata allo stesso modo prima di sostituirla.
 
 Si pubblica direttamente su `main`, senza pull request.
