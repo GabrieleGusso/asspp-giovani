@@ -1,0 +1,4 @@
+# File del progetto che non devono essere serviti dal sito
+supabase/
+*.sql
+*.md

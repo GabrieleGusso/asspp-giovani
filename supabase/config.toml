@@ -1,0 +1,6 @@
+# Serve solo se la funzione si pubblica con la CLI (supabase functions deploy).
+# Dalla dashboard, "Verify JWT" va disattivato a mano nelle impostazioni della funzione.
+project_id = "asspp-giovani"
+
+[functions.preordine-email]
+verify_jwt = false

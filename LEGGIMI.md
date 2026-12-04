@@ -73,6 +73,52 @@ quando si ordina al fornitore.
 
 Per esportare: nel Table Editor, menu della tabella, **Download as CSV**.
 
+## 6. Email automatiche
+
+A ogni pre-ordine partono due email dalla casella Gmail dell'Associazione: la
+conferma a chi ha ordinato, con il riepilogo, e l'avviso a voi. Le manda la Edge
+Function in `supabase/functions/preordine-email/`, chiamata dal database.
+Si prepara una volta sola, in quest'ordine.
+
+**a. La casella Gmail.** Crea l'account, attiva la verifica in due passaggi e poi,
+da Account Google → Sicurezza → **Password per le app**, genera una password per
+"Supabase". È una stringa di 16 lettere: tienila a portata di mano, ma non
+mandarla a nessuno.
+
+**b. La funzione.** Nel progetto Supabase: **Edge Functions → Deploy a new
+function → Via Editor**. Chiamala esattamente `preordine-email`, cancella il
+codice di esempio, incolla tutto `supabase/functions/preordine-email/index.ts` e
+premi Deploy. Poi, nei dettagli della funzione, disattiva **Verify JWT**
+(Enforce JWT verification) e salva.
+
+**c. Il database.** In **SQL Editor** esegui tutto `email.sql`. Poi esegui:
+
+```sql
+select decrypted_secret from vault.decrypted_secrets
+where name = 'preordini_webhook_secret';
+```
+
+e copia il valore che compare.
+
+**d. I secret.** In **Edge Functions → Secrets** aggiungi quattro voci:
+
+```
+GMAIL_USER          l'indirizzo Gmail, es. preordini.sspp@gmail.com
+GMAIL_APP_PASSWORD  la password per le app del punto a, senza spazi
+MAIL_AVVISI         dove volete gli avvisi; più indirizzi separati da virgola
+WEBHOOK_SECRET      il valore copiato al punto c
+```
+
+**e. La prova.** Fai un pre-ordine dalla pagina con la tua email: devono
+arrivare la conferma a te e l'avviso a MAIL_AVVISI. Se non arriva niente, in
+Edge Functions → preordine-email → **Logs** trovi l'errore. Poi cancella la
+riga di prova dal Table Editor.
+
+Il database rifiuta anche gli invii a raffica: più di 5 pre-ordini in un'ora
+dalla stessa email, o più di 60 in dieci minuti in tutto. Oltre 3 pre-ordini
+in 24 ore dalla stessa email la conferma non parte più, mentre l'avviso a voi
+arriva sempre, con un'indicazione.
+
 ## Modifiche successive
 
 Prezzi, descrizioni e articoli stanno nella lista `PRODOTTI` dentro

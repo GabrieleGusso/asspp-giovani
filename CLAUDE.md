@@ -32,6 +32,8 @@ index.html      la pagina: struttura e stile
 app.js          prodotti, taglie e logica, con SUPABASE_URL e SUPABASE_KEY in cima
 vercel.json     header di sicurezza, tra cui la Content-Security-Policy
 fonts/          EB Garamond e Inter, ospitati qui, con le licenze OFL
+email.sql       limite di invii, segreto nel Vault e trigger che chiama la funzione
+supabase/functions/preordine-email/   Edge Function: conferma e avviso via Gmail
 schema.sql      tabella, RLS e due query comode; da eseguire una volta su Supabase
 stemma.svg      stemma dell'Associazione, usato anche come favicon
 anteprima.jpg   immagine di anteprima per la condivisione del link
@@ -55,9 +57,13 @@ nell'URL, cosi il push funziona anche se in `gh` e attivo l'account di GUP.
 ## Cosa resta da fare
 
 - Informativa privacy completa (art. 13 GDPR): servono i dati del titolare.
-- Email di conferma a chi ordina e di avviso all'Associazione, con una Edge
-  Function di Supabase e Resend: serve un dominio dell'Associazione.
-- Limite di invii per email e per IP, da mettere nella stessa Edge Function.
+- Email: codice pronto (Gmail con password per le app, niente dominio). Da
+  attivare a mano seguendo il punto 6 di LEGGIMI.md: casella Gmail, deploy
+  della funzione con Verify JWT disattivato, `email.sql`, quattro secret.
+  Il connettore Supabase di Claude vede solo l'account di GUP, quindi questi
+  passi li fa Gabriele dalla dashboard.
+- I prezzi nelle righe arrivano dal browser e non sono ricontrollati sul
+  server: chi manomette la richiesta puo salvare prezzi falsi.
 - Cancellazione automatica dei pre-ordini dopo il periodo di conservazione.
 
 ## Modifiche
