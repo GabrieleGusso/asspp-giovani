@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Asta di beneficenza per la GMG di Seoul 2027 | Associazione Ss. Pietro e Paolo</title>
+<meta name="description" content="Pre-offerte online sui lotti dell'asta di beneficenza del 20 dicembre, in Sede, per la partecipazione dei giovani alla GMG di Seoul 2027.">
+<meta property="og:title" content="Asta di beneficenza per la GMG di Seoul 2027">
+<meta property="og:description" content="42 lotti, molti doni istituzionali unici. Pre-offerte online fino al 19 dicembre, asta in Sede il 20 dicembre.">
+<meta property="og:image" content="anteprima.jpg">
+<meta property="og:type" content="website">
+<link rel="icon" href="stemma.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/eb-garamond.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Font ospitati sul sito, non su Google: nessun dato dei visitatori va a terzi. Licenze in fonts/ */
+@font-face{font-family:"EB Garamond"; font-style:normal; font-weight:400 600; font-display:swap; src:url(fonts/eb-garamond.woff2) format("woff2")}
+@font-face{font-family:"EB Garamond"; font-style:italic; font-weight:400; font-display:swap; src:url(fonts/eb-garamond-corsivo.woff2) format("woff2")}
+@font-face{font-family:"Inter"; font-style:normal; font-weight:400 600; font-display:swap; src:url(fonts/inter.woff2) format("woff2")}
+
+:root{
+  --carta:#FBFAF8; --carta-2:#F2F0EA; --inchiostro:#1A2134; --inchiostro-2:#5E6372;
+  --filo:#DCD8CE; --oro:#9A7A32; --rosso:#8E1B23; --verde:#2F6B45;
+  --ombra:0 1px 2px rgba(26,33,52,.06), 0 8px 24px rgba(26,33,52,.07);
+  --display:"EB Garamond", "Iowan Old Style", Palatino, Georgia, serif;
+  --testo:"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  --raggio:4px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --carta:#13151D; --carta-2:#1B1E28; --inchiostro:#E9E7E1; --inchiostro-2:#9A9CA6;
+    --filo:#2C303C; --oro:#C8A353; --rosso:#D2666C; --verde:#6DB48A;
+    --ombra:0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35);
+    color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html,body{margin:0}
+img{max-width:100%}
+body{background:var(--carta); color:var(--inchiostro); font-family:var(--testo); font-size:15px; line-height:1.55; -webkit-font-smoothing:antialiased}
+.gutter{padding-left:max(16px, env(safe-area-inset-left,0px)); padding-right:max(16px, env(safe-area-inset-right,0px))}
+.wrap{max-width:1120px; margin:0 auto}
+a{color:inherit}
+.num{font-variant-numeric:tabular-nums; white-space:nowrap}
+.muto{color:var(--inchiostro-2)}
+
+header.testata{background:var(--carta-2); border-bottom:1px solid var(--filo)}
+header.testata .wrap{padding-block:40px 30px; display:flex; flex-direction:column; align-items:center; text-align:center; gap:14px}
+.stemma{width:82px; height:92px; background:currentColor; -webkit-mask:url(stemma.svg) center/contain no-repeat; mask:url(stemma.svg) center/contain no-repeat}
+.motto{font-family:var(--display); font-size:13px; letter-spacing:.34em; text-transform:uppercase; color:var(--oro); margin:0}
+h1{font-family:var(--display); font-weight:500; font-size:clamp(28px,6vw,42px); line-height:1.12; margin:0; text-wrap:balance}
+.sottotitolo{font-family:var(--display); font-size:18px; color:var(--inchiostro-2); margin:0; max-width:52ch; text-wrap:pretty}
+.filetto{width:58px; height:1px; background:var(--oro); opacity:.8}
+
+/* Le tre informazioni essenziali */
+.essenziale{display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:1px; background:var(--filo);
+  border:1px solid var(--filo); border-radius:var(--raggio); overflow:hidden; margin:28px 0 0}
+.essenziale div{background:var(--carta); padding:14px 16px}
+.essenziale b{display:block; font-family:var(--display); font-weight:500; font-size:19px; margin-bottom:2px}
+.essenziale span{font-size:13.5px; color:var(--inchiostro-2)}
+.regole-brevi{margin:14px 0 0; font-size:13.5px; color:var(--inchiostro-2); border:1px solid var(--filo); border-radius:var(--raggio); padding:12px 16px}
+.regole-brevi strong{color:var(--inchiostro); font-weight:600}
+
+/* Barra dell'account */
+.conto{position:sticky; top:0; z-index:20; background:var(--carta); border-bottom:1px solid var(--filo)}
+.conto .wrap{display:flex; align-items:center; gap:10px 14px; padding-block:10px; flex-wrap:wrap}
+.conto .stato-asta{font-size:13px; color:var(--inchiostro-2); flex:1; min-width:200px}
+.conto .stato-asta strong{color:var(--inchiostro); font-weight:600}
+.conto .chi{font-size:13.5px}
+
+.btn{font:inherit; font-size:14px; padding:10px 18px; border-radius:var(--raggio); cursor:pointer; line-height:1.3;
+     border:1px solid var(--inchiostro); background:var(--inchiostro); color:var(--carta)}
+.btn:hover{opacity:.9}
+.btn:focus-visible, .scheda:focus-visible, .filtro:focus-visible, .link:focus-visible{outline:2px solid var(--oro); outline-offset:2px}
+.btn.secondario{background:transparent; color:var(--inchiostro); border-color:var(--filo)}
+.btn.secondario:hover{border-color:var(--inchiostro-2); opacity:1}
+.btn.piccolo{padding:7px 13px; font-size:13.5px}
+.btn[disabled]{opacity:.45; cursor:default}
+.link{border:0; background:none; padding:0; font:inherit; color:var(--inchiostro-2); text-decoration:underline; cursor:pointer}
+
+/* Area personale */
+.area{border:1px solid var(--oro); border-radius:var(--raggio); background:var(--carta); padding:18px 20px; margin:28px 0 0}
+.area h2{font-family:var(--display); font-weight:500; font-size:26px; margin:0 0 4px}
+.area .intro{color:var(--inchiostro-2); margin:0 0 14px; font-size:14px}
+.mie{width:100%; border-collapse:collapse; font-size:14px; margin:0 0 14px}
+.mie th{text-align:left; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--inchiostro-2); font-weight:500; padding:6px 8px 6px 0; border-bottom:1px solid var(--inchiostro)}
+.mie td{padding:9px 8px 9px 0; border-bottom:1px solid var(--filo); vertical-align:baseline}
+.mie .n{text-align:right}
+.mie button{font:inherit}
+.dati{display:flex; flex-wrap:wrap; gap:4px 18px; font-size:13.5px; color:var(--inchiostro-2); margin:0 0 12px}
+.area .comandi{display:flex; gap:8px; flex-wrap:wrap}
+
+.segno{display:inline-block; font-size:11.5px; letter-spacing:.04em; padding:2px 8px; border-radius:20px; border:1px solid var(--filo); color:var(--inchiostro-2); white-space:nowrap}
+.segno.testa{color:var(--verde); border-color:var(--verde)}
+.segno.superata{color:var(--rosso); border-color:var(--rosso)}
+.segno.dono{color:var(--oro); border-color:var(--oro)}
+
+/* Catalogo */
+main .wrap{padding-block:30px 40px}
+.strumenti{display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:0 0 18px}
+.filtri{display:flex; border:1px solid var(--filo); border-radius:var(--raggio); overflow-x:auto; max-width:100%; scrollbar-width:none}
+.filtro{font:inherit; font-size:13.5px; padding:8px 14px; border:0; border-right:1px solid var(--filo); background:var(--carta); color:var(--inchiostro-2); cursor:pointer; white-space:nowrap; flex:none}
+.filtro:last-child{border-right:0}
+.filtro[aria-pressed="true"]{background:var(--inchiostro); color:var(--carta)}
+.strumenti input[type=search]{flex:1; min-width:180px; max-width:320px}
+.sezione{font-family:var(--display); font-size:12px; letter-spacing:.26em; text-transform:uppercase; color:var(--inchiostro-2);
+         margin:0 0 14px; display:flex; align-items:center; gap:14px}
+.sezione::after{content:""; flex:1; height:1px; background:var(--filo)}
+.griglia{display:grid; grid-template-columns:repeat(auto-fill, minmax(220px,1fr)); gap:18px; margin:0; padding:0; list-style:none}
+.scheda{position:relative; display:flex; flex-direction:column; width:100%; height:100%; text-align:left; background:var(--carta-2);
+        border:1px solid var(--filo); border-radius:var(--raggio); padding:0; font:inherit; color:inherit; cursor:pointer; overflow:hidden;
+        transition:border-color .16s ease, box-shadow .16s ease, transform .16s ease}
+.scheda:hover{border-color:var(--oro); box-shadow:var(--ombra); transform:translateY(-2px)}
+.scheda img{display:block; width:100%; height:auto; aspect-ratio:3/4; object-fit:cover; background:var(--filo)}
+.scheda .corpo{padding:12px 14px 14px; display:flex; flex-direction:column; gap:4px; flex:1}
+.scheda .numero{font-size:11.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--inchiostro-2)}
+.scheda h3{font-family:var(--display); font-size:18.5px; font-weight:500; margin:0; line-height:1.2; text-wrap:pretty}
+.scheda .segni{display:flex; gap:6px; flex-wrap:wrap; margin-top:2px}
+.scheda .prezzo{margin-top:auto; padding-top:10px; display:flex; justify-content:space-between; align-items:baseline; gap:8px}
+.scheda .prezzo .v{font-family:var(--display); font-size:21px; color:var(--oro); font-variant-numeric:tabular-nums; white-space:nowrap}
+.scheda .prezzo .e{font-size:12px; color:var(--inchiostro-2); text-align:right}
+.allarme{margin:16px 0 0; font-size:13.5px; color:var(--rosso); border:1px solid var(--rosso); border-radius:var(--raggio); padding:12px 16px}
+.vuoto{padding:36px 16px; text-align:center; color:var(--inchiostro-2); border:1px dashed var(--filo); border-radius:var(--raggio)}
+
+/* Scheda del lotto */
+.velo{position:fixed; inset:0; background:rgba(12,15,24,.55); display:flex; align-items:flex-end; justify-content:center; z-index:40}
+@media (min-width:720px){ .velo{align-items:center; padding:24px} }
+.pannello{background:var(--carta); border:1px solid var(--filo); border-radius:var(--raggio) var(--raggio) 0 0; width:100%; max-width:640px;
+          max-height:94vh; overflow-y:auto; box-shadow:var(--ombra); padding-bottom:max(14px, env(safe-area-inset-bottom,0px))}
+@media (min-width:720px){ .pannello{border-radius:var(--raggio)} }
+.pannello > img{display:block; width:100%; height:auto; aspect-ratio:3/4; max-height:52vh; object-fit:cover}
+.pannello .dentro{padding:18px 20px 6px}
+@media (min-width:860px){
+  .pannello{max-width:980px; display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); overflow:hidden; padding-bottom:0}
+  .pannello > img{height:100%; max-height:none; aspect-ratio:auto; border-right:1px solid var(--filo)}
+  .pannello .dentro{padding:26px 28px 14px; overflow-y:auto; max-height:94vh}
+}
+.pannello .numero{font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--inchiostro-2); margin:0 0 4px}
+.pannello h2{font-family:var(--display); font-weight:500; font-size:28px; margin:0 0 8px; line-height:1.15; text-wrap:balance}
+.pannello .descr{font-size:14.5px; margin:0 0 10px}
+.provenienza{font-family:var(--display); font-style:italic; font-size:17px; color:var(--inchiostro); border-left:2px solid var(--oro);
+             padding:2px 0 2px 12px; margin:0 0 14px}
+.quadro{display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--filo); border:1px solid var(--filo); border-radius:var(--raggio); overflow:hidden; margin:0 0 16px}
+.quadro div{background:var(--carta-2); padding:9px 12px}
+.quadro b{display:block; font-family:var(--display); font-weight:500; font-size:21px; font-variant-numeric:tabular-nums}
+.quadro span{font-size:11.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--inchiostro-2)}
+.offerta{display:flex; gap:10px; align-items:stretch; flex-wrap:wrap; margin:0 0 8px}
+.importo{display:flex; align-items:center; border:1px solid var(--filo); border-radius:var(--raggio); background:var(--carta); overflow:hidden}
+.importo input{width:120px; border:0; padding:10px 12px; font:inherit; font-size:18px; background:transparent; color:inherit; text-align:right; -moz-appearance:textfield}
+.importo input::-webkit-outer-spin-button,.importo input::-webkit-inner-spin-button{-webkit-appearance:none; margin:0}
+.importo span{padding:0 12px 0 0; color:var(--inchiostro-2)}
+.importo:focus-within{outline:2px solid var(--oro); outline-offset:1px}
+.avvertenza{font-size:12.5px; color:var(--inchiostro-2); margin:0 0 14px}
+.errore{color:var(--rosso); font-size:13.5px; margin:8px 0 0}
+.chiudi-x{position:absolute; top:10px; right:10px; width:38px; height:38px; border-radius:50%; border:1px solid var(--filo); background:var(--carta); color:var(--inchiostro); font-size:20px; cursor:pointer; z-index:2}
+
+/* Finestre di dialogo */
+dialog{border:1px solid var(--filo); border-radius:var(--raggio); padding:0; background:var(--carta); color:var(--inchiostro);
+       width:min(520px, calc(100vw - 24px)); max-height:calc(100vh - 24px); box-shadow:var(--ombra)}
+dialog::backdrop{background:rgba(12,15,24,.55)}
+dialog .dentro{padding:20px 22px 6px}
+dialog h2{font-family:var(--display); font-weight:500; font-size:25px; margin:0 0 8px}
+dialog p{margin:0 0 12px; font-size:14px}
+dialog .piede{display:flex; justify-content:flex-end; gap:8px; padding:12px 22px 18px; flex-wrap:wrap}
+.schede-accesso{display:flex; border-bottom:1px solid var(--filo); margin:0 0 16px}
+.schede-accesso button{font:inherit; font-size:14px; padding:10px 14px; border:0; border-bottom:2px solid transparent; background:none; color:var(--inchiostro-2); cursor:pointer; margin-bottom:-1px}
+.schede-accesso button[aria-selected="true"]{color:var(--inchiostro); border-bottom-color:var(--oro)}
+.riga{margin-bottom:12px}
+.due{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+@media (max-width:520px){ .due{grid-template-columns:1fr} }
+label.et{display:block; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--inchiostro-2); margin-bottom:5px}
+input[type=text], input[type=email], input[type=tel], input[type=password], input[type=search]{
+  width:100%; padding:10px 12px; border:1px solid var(--filo); border-radius:var(--raggio); background:var(--carta); color:var(--inchiostro); font:inherit; font-size:16px}
+input:focus-visible{outline:2px solid var(--oro); outline-offset:1px}
+.spunta{display:flex; gap:10px; align-items:flex-start; font-size:13.5px; color:var(--inchiostro-2); margin-bottom:10px}
+.spunta input{margin-top:3px; accent-color:var(--oro); flex:none}
+.spunta a{color:var(--inchiostro)}
+.riepilogo-offerta{font-family:var(--display); font-size:20px; margin:0 0 12px}
+
+/* Regolamento */
+.regolamento{border-top:1px solid var(--filo); background:var(--carta-2)}
+.regolamento .wrap{padding-block:34px 40px; max-width:780px}
+.regolamento h2{font-family:var(--display); font-weight:500; font-size:28px; margin:0 0 14px}
+.regolamento ol{margin:0; padding-left:20px; font-size:14.5px}
+.regolamento li{margin-bottom:9px}
+footer.piede{border-top:1px solid var(--filo)}
+footer.piede .wrap{padding-block:22px 30px; text-align:center; color:var(--inchiostro-2); font-size:12.5px}
+footer.piede .motto{margin-bottom:6px}
+
+.messaggio{position:fixed; left:50%; bottom:20px; transform:translateX(-50%); background:var(--inchiostro); color:var(--carta);
+           padding:10px 16px; border-radius:var(--raggio); font-size:14px; box-shadow:var(--ombra); z-index:60; max-width:calc(100vw - 32px)}
+.messaggio.ko{background:var(--rosso); color:#fff}
+@media (prefers-reduced-motion: reduce){ *{transition:none !important; scroll-behavior:auto !important} }
+</style>
+</head>
+<body>
+
+<header class="testata">
+  <div class="wrap gutter">
+    <div class="stemma" role="img" aria-label="Stemma dell'Associazione Ss. Pietro e Paolo"></div>
+    <p class="motto">Fide constamus avita</p>
+    <h1>Asta di beneficenza per la GMG di Seoul 2027</h1>
+    <div class="filetto"></div>
+    <p class="sottotitolo">Quarantadue lotti, molti dei quali doni istituzionali unici, per sostenere la partecipazione dei giovani dell'Associazione alla Giornata Mondiale della Gioventù.</p>
+  </div>
+</header>
+
+<div class="conto">
+  <div class="wrap gutter">
+    <span class="stato-asta" id="stato-asta">Caricamento…</span>
+    <span class="chi" id="chi" hidden></span>
+    <button class="btn secondario piccolo" type="button" id="b-mie" hidden>Le mie offerte</button>
+    <button class="btn secondario piccolo" type="button" id="b-esci" hidden>Esci</button>
+    <button class="btn secondario piccolo" type="button" id="b-accedi">Accedi</button>
+    <button class="btn piccolo" type="button" id="b-registrati">Registrati per fare offerte</button>
+  </div>
+</div>
+
+<main>
+  <div class="wrap gutter">
+    <div class="essenziale">
+      <div><b>Domenica 20 dicembre</b><span>In Sede, dopo la Santa Messa delle 9 e lo scambio degli auguri natalizi: battuta d'asta e ritiro degli oggetti.</span></div>
+      <div><b>Pre-offerte online</b><span id="info-chiusura">Fino a sabato 19 dicembre alle 23:59, su ogni singolo lotto, dopo la registrazione.</span></div>
+      <div><b>Offerte riservate</b><span>Tutti vedono solo l'offerta più alta e quante ce ne sono, mai chi le ha fatte.</span></div>
+    </div>
+    <p class="regole-brevi"><strong>Prima di offrire:</strong> un'offerta <strong>non si può ritirare</strong> e, se resta la più alta, <strong>impegna al pagamento</strong>. Bisogna <strong>essere presenti il 20 dicembre</strong> per il ritiro: se in Sala qualcuno offre di più e tu non ci sei, il lotto va a chi offre di più all'asta. <a href="#regolamento">Regolamento completo</a></p>
+
+    <div class="allarme" id="errore-dati" hidden></div>
+
+    <section class="area" id="area" hidden aria-labelledby="area-titolo">
+      <h2 id="area-titolo">La tua area</h2>
+      <div class="dati" id="area-dati"></div>
+      <p class="intro" id="area-intro"></p>
+      <div id="area-offerte"></div>
+      <div class="comandi">
+        <button class="btn secondario piccolo" type="button" id="b-modifica-dati">Correggi i tuoi dati</button>
+        <button class="btn secondario piccolo" type="button" id="b-password">Cambia password</button>
+        <button class="btn secondario piccolo" type="button" id="b-elimina">Elimina il mio account</button>
+      </div>
+    </section>
+
+    <div style="height:28px"></div>
+    <div class="strumenti">
+      <div class="filtri" id="filtri" role="group" aria-label="Quali lotti mostrare"></div>
+      <input type="search" id="cerca" placeholder="Cerca un oggetto" aria-label="Cerca un oggetto">
+    </div>
+    <h2 class="sezione" id="titolo-catalogo">I lotti</h2>
+    <ul class="griglia" id="griglia"></ul>
+  </div>
+</main>
+
+<section class="regolamento" id="regolamento" aria-labelledby="reg-titolo">
+  <div class="wrap gutter">
+    <h2 id="reg-titolo">Regolamento delle pre-offerte</h2>
+    <ol>
+      <li>L'asta è organizzata dall'Associazione Ss. Pietro e Paolo per l'autofinanziamento della partecipazione dei suoi giovani alla GMG di Seoul 2027. La battuta d'asta si tiene <strong>domenica 20 dicembre 2026 in Sede</strong>, dopo la Santa Messa delle 9 e lo scambio degli auguri natalizi.</li>
+      <li>Fino a <strong id="reg-chiusura">sabato 19 dicembre alle 23:59</strong> è possibile fare pre-offerte online sui singoli lotti. Per farle bisogna registrarsi con nome, cognome, email e numero di telefono, e confermare l'indirizzo email.</li>
+      <li>Ogni lotto parte da una <strong>base d'asta</strong>. La prima offerta deve essere almeno pari alla base; le successive devono superare l'offerta più alta di almeno 2 € (fino a 50 €), 5 € (fino a 200 €) o 10 € (oltre). Le offerte sono in euro interi.</li>
+      <li>Un'offerta <strong>non si può ritirare né modificare</strong>. Si può sempre rilanciare con un'offerta più alta.</li>
+      <li>Tutti vedono, per ogni lotto, quante offerte ha ricevuto e l'importo della più alta. <strong>Chi ha fatto le offerte non è mai mostrato</strong>.</li>
+      <li>Se un'altra persona supera la tua offerta, ti avvisiamo per email. È l'unica email automatica che riceverai.</li>
+      <li>La pre-offerta più alta di ogni lotto è il punto di partenza della battuta d'asta del 20 dicembre. In Sala chiunque può rilanciare: se qualcuno offre di più e chi ha fatto la pre-offerta non è presente, <strong>il lotto va a chi offre di più all'asta</strong>.</li>
+      <li>Se la tua pre-offerta non viene superata, né online né in Sala, <strong>sei impegnato a pagarla</strong> e a ritirare il lotto.</li>
+      <li>Il pagamento e il <strong>ritiro avvengono il 20 dicembre in Sede</strong>: bisogna essere presenti. Gli oggetti sono ceduti nello stato in cui si trovano, come mostrati nelle foto e nelle descrizioni.</li>
+      <li>I proventi sono destinati interamente all'autofinanziamento della partecipazione dei giovani dell'Associazione alla GMG di Seoul 2027.</li>
+      <li>I dati personali sono trattati come indicato nell'<a href="privacy">informativa sulla privacy</a>.</li>
+    </ol>
+  </div>
+</section>
+
+<footer class="piede">
+  <div class="wrap gutter">
+    <p class="motto">Fide constamus avita</p>
+    Associazione Ss. Pietro e Paolo · <a href="privacy">Informativa privacy</a> · <a href="/">Merchandising</a>
+  </div>
+</footer>
+
+<!-- Accesso e registrazione -->
+<dialog id="d-account" aria-labelledby="acc-titolo">
+  <div class="dentro">
+    <h2 id="acc-titolo">Partecipa all'asta</h2>
+    <div class="schede-accesso" role="tablist">
+      <button type="button" role="tab" id="t-registrati" aria-selected="true">Registrati</button>
+      <button type="button" role="tab" id="t-accedi" aria-selected="false">Accedi</button>
+    </div>
+
+    <form id="f-registrati" novalidate>
+      <div class="due">
+        <div class="riga"><label class="et" for="r-nome">Nome</label><input type="text" id="r-nome" autocomplete="given-name" maxlength="80" required></div>
+        <div class="riga"><label class="et" for="r-cognome">Cognome</label><input type="text" id="r-cognome" autocomplete="family-name" maxlength="80" required></div>
+        <div class="riga"><label class="et" for="r-email">Email</label><input type="email" id="r-email" autocomplete="email" maxlength="120" required></div>
+        <div class="riga"><label class="et" for="r-tel">Telefono</label><input type="tel" id="r-tel" autocomplete="tel" maxlength="40" required></div>
+      </div>
+      <div class="riga"><label class="et" for="r-pwd">Password (almeno 10 caratteri)</label><input type="password" id="r-pwd" autocomplete="new-password" minlength="10" required></div>
+      <label class="spunta"><input type="checkbox" id="r-regolamento"> <span>Ho letto e accetto il <a href="#regolamento" class="vai-regolamento">regolamento</a>: le offerte non si possono ritirare, impegnano al pagamento se restano le più alte e il ritiro è il 20 dicembre in Sede.</span></label>
+      <label class="spunta"><input type="checkbox" id="r-privacy"> <span>Ho letto l'<a href="privacy" target="_blank" rel="noopener">informativa sulla privacy</a>.</span></label>
+      <p class="errore" id="r-errore" role="alert" hidden></p>
+      <div class="piede" style="padding:12px 0 6px">
+        <button class="btn secondario" type="button" data-chiudi>Annulla</button>
+        <button class="btn" type="submit" id="r-invia">Registrati</button>
+      </div>
+    </form>
+
+    <form id="f-accedi" novalidate hidden>
+      <div class="riga"><label class="et" for="a-email">Email</label><input type="email" id="a-email" autocomplete="username" required></div>
+      <div class="riga"><label class="et" for="a-pwd">Password</label><input type="password" id="a-pwd" autocomplete="current-password" required></div>
+      <p class="errore" id="a-errore" role="alert" hidden></p>
+      <p><button type="button" class="link" id="a-dimenticata">Password dimenticata?</button></p>
+      <div class="piede" style="padding:12px 0 6px">
+        <button class="btn secondario" type="button" data-chiudi>Annulla</button>
+        <button class="btn" type="submit" id="a-invia">Accedi</button>
+      </div>
+    </form>
+
+    <div id="r-fatto" hidden>
+      <p><strong>Ci siamo quasi.</strong> Ti abbiamo mandato un'email per confermare l'indirizzo: aprila e premi il link, poi potrai fare le tue offerte. <strong>Se non la trovi, controlla nella cartella Spam.</strong></p>
+      <div class="piede" style="padding:12px 0 6px"><button class="btn" type="button" data-chiudi>Ho capito</button></div>
+    </div>
+  </div>
+</dialog>
+
+<!-- Completa o correggi i dati -->
+<dialog id="d-dati" aria-labelledby="dati-titolo">
+  <form id="f-dati" novalidate>
+    <div class="dentro">
+      <h2 id="dati-titolo">I tuoi dati</h2>
+      <p id="dati-intro">Servono per l'asta: nome, cognome e un numero di telefono per contattarti.</p>
+      <div class="due">
+        <div class="riga"><label class="et" for="d-nome">Nome</label><input type="text" id="d-nome" maxlength="80" required></div>
+        <div class="riga"><label class="et" for="d-cognome">Cognome</label><input type="text" id="d-cognome" maxlength="80" required></div>
+      </div>
+      <div class="riga"><label class="et" for="d-tel">Telefono</label><input type="tel" id="d-tel" maxlength="40" required></div>
+      <div id="d-consensi">
+        <label class="spunta"><input type="checkbox" id="d-regolamento"> <span>Ho letto e accetto il <a href="#regolamento" class="vai-regolamento">regolamento</a>.</span></label>
+        <label class="spunta"><input type="checkbox" id="d-privacy"> <span>Ho letto l'<a href="privacy" target="_blank" rel="noopener">informativa sulla privacy</a>.</span></label>
+      </div>
+      <p class="errore" id="d-errore" role="alert" hidden></p>
+    </div>
+    <div class="piede">
+      <button class="btn secondario" type="button" data-chiudi>Annulla</button>
+      <button class="btn" type="submit">Salva</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Nuova password -->
+<dialog id="d-password" aria-labelledby="pwd-titolo">
+  <form id="f-password" novalidate>
+    <div class="dentro">
+      <h2 id="pwd-titolo">Nuova password</h2>
+      <div class="riga"><label class="et" for="p-pwd">Nuova password (almeno 10 caratteri)</label><input type="password" id="p-pwd" autocomplete="new-password" minlength="10" required></div>
+      <div class="riga"><label class="et" for="p-pwd2">Ripeti la password</label><input type="password" id="p-pwd2" autocomplete="new-password" minlength="10" required></div>
+      <p class="errore" id="p-errore" role="alert" hidden></p>
+    </div>
+    <div class="piede">
+      <button class="btn secondario" type="button" data-chiudi>Annulla</button>
+      <button class="btn" type="submit">Salva</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Conferma di un'offerta o di un'azione -->
+<dialog id="d-conferma" aria-labelledby="c-titolo">
+  <form id="f-conferma" novalidate>
+    <div class="dentro">
+      <h2 id="c-titolo"></h2>
+      <p class="riepilogo-offerta" id="c-riepilogo" hidden></p>
+      <p id="c-testo"></p>
+      <label class="spunta" id="c-spunta-riga"><input type="checkbox" id="c-spunta"> <span id="c-spunta-testo"></span></label>
+      <p class="errore" id="c-errore" role="alert" hidden></p>
+    </div>
+    <div class="piede">
+      <button class="btn secondario" type="button" id="c-annulla">Annulla</button>
+      <button class="btn" type="submit" id="c-ok">Conferma</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="messaggio" id="messaggio" role="status" hidden></div>
+
+<script src="asta.js"></script>
+</body>
+</html>

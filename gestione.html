@@ -130,8 +130,17 @@ textarea{min-height:70px; resize:vertical}
 table.tabella{width:100%; border-collapse:collapse; font-size:13.5px; margin-bottom:40px; background:var(--carta)}
 .tabella th, .tabella td{text-align:left; padding:8px 10px; border-bottom:1px solid var(--filo)}
 .tabella th{font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--inchiostro-2); font-weight:500}
-.tabella td.n, .tabella th.n{text-align:right; font-variant-numeric:tabular-nums}
+.tabella td.n, .tabella th.n{text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap}
 .tabella tfoot td{font-weight:600}
+
+/* Asta */
+.tabella tr.lotto-riga{cursor:pointer}
+.tabella tr.lotto-riga:hover td{background:var(--carta-2)}
+.tabella td.chi-offre{font-size:13px}
+.tabella td.chi-offre a{color:var(--inchiostro-2)}
+.tabella tr.dettaglio td{background:var(--carta-2); font-size:13px}
+.tabella tr.dettaglio ol{margin:4px 0; padding-left:20px}
+.tabella .spento td{opacity:.55}
 
 /* Finestre */
 dialog{border:1px solid var(--filo); border-radius:var(--raggio); padding:0; background:var(--carta); color:var(--inchiostro);
@@ -201,7 +210,11 @@ dialog .riga{margin-bottom:12px}
   <header class="testata">
     <div class="wrap gutter">
       <div class="stemma" aria-hidden="true"></div>
-      <h1>Gestione pre-ordini</h1>
+      <h1 id="g-titolo">Gestione pre-ordini</h1>
+      <div class="linguette" role="group" aria-label="Sezione">
+        <button class="linguetta" type="button" id="g-sez-preordini" aria-pressed="true">Pre-ordini</button>
+        <button class="linguetta" type="button" id="g-sez-asta" aria-pressed="false">Asta</button>
+      </div>
       <span class="chi" id="g-chi"></span>
       <div class="comandi">
         <button class="btn" type="button" id="g-aggiorna">Aggiorna</button>

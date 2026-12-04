@@ -1,4 +1,5 @@
 // Edge Function "preordine-email" del progetto Supabase dell'Associazione.
+// Manda anche l'avviso "offerta superata" dell'asta (coda in asta.sql).
 //
 // La chiama il database (coda in email.sql), una volta al minuto per ogni
 // pre-ordine con email ancora da mandare. Il database dice quali delle due email
@@ -25,6 +26,8 @@ const CAUSALE = "ZZZZZ";
 
 // Pagina di gestione dei pre-ordini, linkata nelle email di avviso.
 const GESTIONALE = "https://asspp-giovani.vercel.app/gestione";
+// Pagina dell'asta, linkata nell'avviso di offerta superata.
+const ASTA = "https://asspp-giovani.vercel.app/asta";
 
 // Colori dell'Associazione, gli stessi della pagina
 const ROSSO = "#8E1B23", ORO = "#9A7A32", INCHIOSTRO = "#1A2134", GRIGIO = "#5E6372",
@@ -118,16 +121,7 @@ ${MITTENTE}
 --
 ${PIEDE}`;
 
-  const html = `<!doctype html><html lang="it"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"></head>
-<body style="margin:0;padding:0;background:${FONDO}">
-<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background:${FONDO}"><tr><td align="center" style="padding:28px 12px">
-<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:600px;background:${CARTA};border:1px solid ${FILO};border-collapse:collapse">
-<tr><td style="padding:30px 32px 8px;text-align:center;border-bottom:1px solid ${FILO}">
-  <div style="font-family:${FONT};font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:${ORO}">Fide constamus avita</div>
-  <div style="font-family:${FONT};font-size:24px;color:${INCHIOSTRO};margin:6px 0 18px">${esc(MITTENTE)}</div>
-</td></tr>
-<tr><td style="${CORPO};padding:26px 32px 30px">
+  const html = impagina(`
   <p style="margin:0 0 14px;color:${ROSSO}"><strong>Gentile ${esc(p.nome)},</strong></p>
   <p style="margin:0 0 18px">abbiamo ricevuto il tuo <strong>pre-ordine</strong>. Ecco il riepilogo:</p>
   ${righeHtml(p)}
@@ -140,11 +134,83 @@ ${PIEDE}`;
     sono garantiti a chi li ha pre-ordinati. I proventi sono destinati alle <strong>attività caritative
     dell'Associazione</strong> e alle <strong>iniziative del Gruppo Giovani</strong>.</p>
   <p style="margin:0 0 22px">Se hai notato un errore nel riepilogo, rispondi a questa email.</p>
-  <p style="margin:0">${esc(MITTENTE)}</p>
-</td></tr>
-<tr><td style="font-family:${FONT};font-size:13px;line-height:1.5;color:${GRIGIO};padding:16px 32px 22px;border-top:1px solid ${FILO}">${esc(PIEDE)}</td></tr>
-</table></td></tr></table></body></html>`;
+  <p style="margin:0">${esc(MITTENTE)}</p>`, PIEDE);
   return { subject: `Il tuo pre-ordine, ${MITTENTE}`, text: testo, html };
+}
+
+// Cornice comune a tutte le email: motto, nome dell'Associazione, corpo, piede.
+function impagina(contenuto: string, piede: string) {
+  return `<!doctype html><html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="margin:0;padding:0;background:${FONDO}">
+<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background:${FONDO}"><tr><td align="center" style="padding:28px 12px">
+<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:600px;background:${CARTA};border:1px solid ${FILO};border-collapse:collapse">
+<tr><td style="padding:30px 32px 8px;text-align:center;border-bottom:1px solid ${FILO}">
+  <div style="font-family:${FONT};font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:${ORO}">Fide constamus avita</div>
+  <div style="font-family:${FONT};font-size:24px;color:${INCHIOSTRO};margin:6px 0 18px">${esc(MITTENTE)}</div>
+</td></tr>
+<tr><td style="${CORPO};padding:26px 32px 30px">${contenuto}
+</td></tr>
+<tr><td style="font-family:${FONT};font-size:13px;line-height:1.5;color:${GRIGIO};padding:16px 32px 22px;border-top:1px solid ${FILO}">${esc(piede)}</td></tr>
+</table></td></tr></table></body></html>`;
+}
+
+// ---------------------------------------------------------------- Asta
+
+type Superata = {
+  nome: string; email: string; lotto: number; titolo: string;
+  tua: number; massima: number; minima: number; chiusura: string;
+};
+
+const PIEDE_ASTA = "Ricevi questa email perché hai fatto una pre-offerta sulla pagina dell'asta di " +
+  "beneficenza dell'Associazione. È l'unica email automatica che ti mandiamo: arriva solo " +
+  "quando una tua offerta viene superata.";
+
+function superata(a: Superata) {
+  const chiude = new Date(a.chiusura).toLocaleString("it-IT",
+    { timeZone: "Europe/Rome", weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+  const link = `${ASTA}#lotto-${a.lotto}`;
+  const testo = `Gentile ${a.nome},
+
+la tua offerta di ${euro(a.tua)} per il lotto ${a.lotto}, ${a.titolo}, è stata superata: ora l'offerta più alta è ${euro(a.massima)}.
+
+Se vuoi rilanciare, l'offerta minima è ${euro(a.minima)}. Le pre-offerte sono aperte fino a ${chiude}:
+${link}
+
+RICORDA
+Le offerte fatte restano valide e non si possono ritirare. Se alla fine la tua offerta sarà la più alta, ti impegna al pagamento. L'asta si tiene in Sede domenica 20 dicembre, dopo la Santa Messa delle 9 e lo scambio degli auguri: lì si può rilanciare di persona e si ritirano gli oggetti.
+
+I proventi sostengono la partecipazione dei giovani dell'Associazione alla GMG di Seoul 2027.
+
+${MITTENTE}
+
+--
+${PIEDE_ASTA}`;
+
+  const html = impagina(`
+  <p style="margin:0 0 14px;color:${ROSSO}"><strong>Gentile ${esc(a.nome)},</strong></p>
+  <p style="margin:0 0 18px">la tua offerta per il <strong>lotto ${esc(a.lotto)}</strong>, ${esc(a.titolo)},
+    è stata <strong>superata</strong>.</p>
+  <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse;margin:6px 0 22px">
+    <tr><td style="${CORPO};padding:9px 0;border-bottom:1px solid ${FILO};color:${GRIGIO}">La tua offerta</td>
+        <td style="${CORPO};padding:9px 0;border-bottom:1px solid ${FILO};text-align:right;white-space:nowrap">${esc(euro(a.tua))}</td></tr>
+    <tr><td style="${CORPO};padding:9px 0;border-bottom:1px solid ${FILO};color:${GRIGIO}">Offerta più alta ora</td>
+        <td style="${CORPO};padding:9px 0;border-bottom:1px solid ${FILO};text-align:right;white-space:nowrap;color:${ROSSO}"><strong>${esc(euro(a.massima))}</strong></td></tr>
+    <tr><td style="${CORPO};padding:9px 0;color:${GRIGIO}">Per rilanciare, almeno</td>
+        <td style="${CORPO};padding:9px 0;text-align:right;white-space:nowrap">${esc(euro(a.minima))}</td></tr></table>
+  <p style="margin:0 0 22px">Le pre-offerte sono aperte fino a <strong>${esc(chiude)}</strong>.</p>
+  <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 24px"><tr>
+    <td style="background:${INCHIOSTRO};border-radius:4px"><a href="${esc(link)}"
+      style="display:inline-block;padding:12px 22px;font-family:${FONT};font-size:17px;color:${CARTA};text-decoration:none">Vai al lotto ${esc(a.lotto)}</a></td></tr></table>
+  ${riquadro("Ricorda", `Le offerte fatte <strong>restano valide e non si possono ritirare</strong>: se alla fine la tua
+      sarà la più alta, ti <strong>impegna al pagamento</strong>.`)}
+  ${riquadro("Asta e ritiro", `<strong>Domenica 20 dicembre, in Sede</strong>, dopo la Santa Messa delle 9 e lo scambio
+      degli auguri: lì si può rilanciare di persona e si ritirano gli oggetti.`)}
+  <p style="margin:22px 0 22px">I proventi sostengono la partecipazione dei giovani dell'Associazione alla
+    <strong>GMG di Seoul 2027</strong>.</p>
+  <p style="margin:0">${esc(MITTENTE)}</p>`, PIEDE_ASTA);
+
+  return { subject: `La tua offerta per il lotto ${a.lotto} è stata superata`, text: testo, html };
 }
 
 function avviso(p: Preordine, nota: string) {
@@ -174,17 +240,12 @@ Deno.serve(async (req) => {
     return new Response("Non autorizzato", { status: 401 });
   }
 
-  // { preordine, conferma: bool, avviso: bool, nota: testo da mettere in cima all'avviso }
-  let p: Preordine, vuole: { conferma: boolean; avviso: boolean; nota: string };
+  let corpo: Record<string, unknown>;
   try {
-    const corpo = await req.json();
-    p = corpo.preordine;
-    vuole = { conferma: !!corpo.conferma, avviso: !!corpo.avviso, nota: String(corpo.nota ?? "") };
-    if (!p?.email || !Array.isArray(p.righe)) throw new Error();
+    corpo = await req.json();
   } catch {
     return new Response("Richiesta non valida", { status: 400 });
   }
-
   const gmail = env("GMAIL_USER");
   const posta = nodemailer.createTransport({
     host: "smtp.gmail.com",
@@ -194,6 +255,31 @@ Deno.serve(async (req) => {
   });
   const da = `"${MITTENTE}" <${gmail}>`;
   const avvisi = env("MAIL_AVVISI").split(",").map((s) => s.trim()).filter(Boolean);
+
+  // Asta: { tipo: "offerta_superata", nome, email, lotto, titolo, tua, massima, minima, chiusura }
+  if (corpo.tipo === "offerta_superata") {
+    const a = corpo as unknown as Superata;
+    if (!a.email || !a.lotto) return new Response("Richiesta non valida", { status: 400 });
+    let esitoAsta: string;
+    try {
+      await posta.sendMail({ from: da, to: a.email, replyTo: avvisi[0] ?? gmail, ...superata(a) });
+      esitoAsta = "inviata";
+    } catch (e) {
+      esitoAsta = (e as Error).message || "errore sconosciuto";
+    }
+    console.log(JSON.stringify({ asta: a.lotto, avviso: esitoAsta }));
+    return Response.json({ avviso: esitoAsta });
+  }
+
+  // Pre-ordini: { preordine, conferma: bool, avviso: bool, nota: testo da mettere in cima all'avviso }
+  let p: Preordine, vuole: { conferma: boolean; avviso: boolean; nota: string };
+  try {
+    p = corpo.preordine as Preordine;
+    vuole = { conferma: !!corpo.conferma, avviso: !!corpo.avviso, nota: String(corpo.nota ?? "") };
+    if (!p?.email || !Array.isArray(p.righe)) throw new Error();
+  } catch {
+    return new Response("Richiesta non valida", { status: 400 });
+  }
 
   // Per ogni email: "inviata", oppure il messaggio d'errore. Assente se non richiesta.
   const esito: { conferma?: string; avviso?: string } = {};

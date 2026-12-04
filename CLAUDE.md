@@ -35,6 +35,17 @@ dal `listino` (trigger `preordini_prezzi`), sia sui nuovi pre-ordini sia sulle
 modifiche; lo storico delle modifiche fatte da utenti collegati e in
 `preordini_storico`. La cancellazione e permessa solo sui pre-ordini archiviati.
 
+`asta.html` (servita come `/asta`) e l'asta di beneficenza per la GMG di Seoul
+2027 (20 dicembre in Sede): 42 lotti con pre-offerte online. Account con Supabase
+Auth (iscrizione aperta, email confermata, metadati nome/cognome/telefono che un
+trigger copia in `asta_partecipanti`). Le offerte passano solo dalla RPC
+`asta_offri` (minimo, rilancio, chiusura, limite, lock sul lotto), non si
+ritirano; il pubblico vede solo `asta_stato()` (numero e massima, mai chi).
+Unica email: offerta superata, coda pg_cron `asta-avvisi` verso la stessa Edge
+Function con `tipo: "offerta_superata"`. Pulizia automatica dopo
+`asta_conservazione()`. Nel gestionale il pulsante Asta mostra lotti, offerenti
+e CSV per la serata. `privacy.html` e l'informativa unica per pre-ordini e asta.
+
 ```
 index.html      la pagina: struttura e stile
 app.js          prodotti, taglie e logica, con SUPABASE_URL e SUPABASE_KEY in cima
@@ -50,6 +61,10 @@ gestione.html   pagina riservata di gestione, con gestione.js
 stemma.svg      stemma dell'Associazione, usato anche come favicon
 anteprima.jpg   immagine di anteprima per la condivisione del link
 img/            le 13 foto degli articoli, 1000x750, sfondo comune
+asta.html       pagina dell'asta (/asta), con asta.js
+asta.sql        lotti e basi d'asta, iscritti, offerte, avvisi e pulizia
+img/asta/       42 foto dei lotti, 600x800, NN.jpg = lotto NN
+privacy.html    informativa privacy (art. 13 GDPR), con parti [DA COMPLETARE]
 LEGGIMI.md      le stesse istruzioni, in forma discorsiva
 ```
 
@@ -68,7 +83,11 @@ nell'URL, cosi il push funziona anche se in `gh` e attivo l'account di GUP.
 
 ## Cosa resta da fare
 
-- Informativa privacy completa (art. 13 GDPR): servono i dati del titolare.
+- Informativa privacy: in `privacy.html` mancano indirizzo e codice fiscale del
+  titolare e il periodo di conservazione dei pre-ordini (evidenziati).
+- Asta: da attivare a mano con il punto 8 di LEGGIMI.md (asta.sql, iscrizioni
+  aperte con conferma, SMTP Gmail in Auth, template in italiano, redirect /asta,
+  funzione ripubblicata).
 - Email: codice pronto (Gmail con password per le app, niente dominio). Da
   attivare a mano seguendo il punto 6 di LEGGIMI.md: casella Gmail, deploy
   della funzione con Verify JWT disattivato, `email.sql`, quattro secret.
@@ -79,8 +98,9 @@ nell'URL, cosi il push funziona anche se in `gh` e attivo l'account di GUP.
 - IBAN, intestatario e causale in cima alla funzione sono segnaposto
   (XXXX, YYYY, ZZZZ): vanno compilati e la funzione ripubblicata.
 - Gestione: da attivare a mano con il punto 7 di LEGGIMI.md (gestione.sql,
-  utente in Authentication, riga in `amministratori`, iscrizioni chiuse, URL
-  di redirect). La password dell'amministratore non va mai salvata nel
+  utente in Authentication, riga in `amministratori`, URL di redirect;
+  iscrizioni chiuse solo se l'asta non e attiva). La password
+  dell'amministratore non va mai salvata nel
   repository ne scritta nei moduli da Claude.
 - Cancellazione automatica dei pre-ordini dopo il periodo di conservazione.
 

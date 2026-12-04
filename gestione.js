@@ -189,7 +189,9 @@
 
   $("g-password").addEventListener("click", function(){ mostra("nuova"); });
   $("g-esci").addEventListener("click", function(){ esci(false); });
-  $("g-aggiorna").addEventListener("click", function(){ carica().then(function(){ messaggio("Elenco aggiornato."); }); });
+  $("g-aggiorna").addEventListener("click", function(){
+    (sezione === "asta" ? caricaAsta().then(disegna) : carica()).then(function(){ messaggio("Elenco aggiornato."); });
+  });
 
   /* ---------------------------------------------------------------- Dati */
 
@@ -251,6 +253,8 @@
   /* ---------------------------------------------------------------- Disegno */
 
   function disegna(){
+    if (sezione === "asta"){ disegnaAsta(); return; }
+    $("g-linguette").hidden = false; $("g-csv").textContent = "Scarica CSV";
     disegnaCifre();
     disegnaLinguette();
     var box = $("g-elenco");
@@ -751,12 +755,138 @@
       });
   });
 
+  /* ---------------------------------------------------------------- Asta */
+
+  var sezione = "preordini";
+  var asta = { lotti:[], offerte:[], partecipanti:{}, caricata:false, errore:null, aperti:{} };
+
+  function caricaAsta(){
+    return Promise.all([
+      api("asta_lotti?select=*&order=numero"),
+      api("asta_offerte?select=*&order=importo.desc,creato_il"),
+      api("asta_partecipanti?select=*")
+    ]).then(function(r){
+      asta.lotti = r[0] || []; asta.offerte = r[1] || [];
+      asta.partecipanti = {}; (r[2] || []).forEach(function(p){ asta.partecipanti[p.user_id] = p; });
+      asta.caricata = true; asta.errore = null;
+    }).catch(function(e){ asta.errore = e.message; });
+  }
+
+  function scegliSezione(quale){
+    sezione = quale;
+    $("g-sez-preordini").setAttribute("aria-pressed", quale === "preordini" ? "true" : "false");
+    $("g-sez-asta").setAttribute("aria-pressed", quale === "asta" ? "true" : "false");
+    $("g-titolo").textContent = quale === "asta" ? "Gestione asta" : "Gestione pre-ordini";
+    if (quale === "asta") caricaAsta().then(disegna); else disegna();
+  }
+  $("g-sez-preordini").addEventListener("click", function(){ scegliSezione("preordini"); });
+  $("g-sez-asta").addEventListener("click", function(){ scegliSezione("asta"); });
+
+  function offerteDi(numero){ return asta.offerte.filter(function(o){ return o.lotto === numero; }); }
+  function chiDi(o){ return asta.partecipanti[o.user_id] || { nome:"?", cognome:"", email:"", telefono:"" }; }
+
+  function disegnaAsta(){
+    $("g-linguette").hidden = true; $("g-cerca").hidden = true;
+    $("g-csv").hidden = false; $("g-csv").textContent = "Scarica CSV per l'asta";
+    var box = $("g-elenco"); box.textContent = "";
+    var cifre = $("g-cifre"); cifre.textContent = "";
+    if (asta.errore){
+      box.appendChild(el("div", "vuoto", "Non riesco a leggere l'asta: " + asta.errore + ". Hai eseguito asta.sql?"));
+      return;
+    }
+    var conOfferte = asta.lotti.filter(function(l){ return offerteDi(l.numero).length; });
+    var somma = conOfferte.reduce(function(s, l){ return s + Number(offerteDi(l.numero)[0].importo); }, 0);
+    var nPart = Object.keys(asta.partecipanti).length;
+    var offerenti = {}; asta.offerte.forEach(function(o){ offerenti[o.user_id] = 1; });
+    [[conOfferte.length + " / " + asta.lotti.length, "lotti con almeno un'offerta"],
+     [euro(somma), "somma delle offerte più alte"],
+     [asta.offerte.length, "offerte in tutto"],
+     [nPart, "iscritti, " + Object.keys(offerenti).length + " hanno offerto"]].forEach(function(x){
+      var d = el("div", "cifra"); d.appendChild(el("div", "v", String(x[0]))); d.appendChild(el("div", "d", x[1])); cifre.appendChild(d);
+    });
+
+    box.appendChild(el("p", "muto", "Le offerte non si possono modificare né cancellare. Clicca un lotto per vedere tutte le offerte. Nomi e contatti li vedete solo voi: sulla pagina dell'asta compare solo l'importo più alto."));
+    var t = el("table", "tabella"), th = el("thead"), tr = el("tr");
+    [["Lotto"],["Base","n"],["Offerte","n"],["Più alta","n"],["Chi"],["Sulla pagina"]].forEach(function(c){ tr.appendChild(el("th", c[1], c[0])); });
+    th.appendChild(tr); t.appendChild(th);
+    var tb = el("tbody");
+    asta.lotti.forEach(function(l){
+      var of = offerteDi(l.numero), top = of[0];
+      var r = el("tr", "lotto-riga" + (l.attivo ? "" : " spento"));
+      r.appendChild(el("td", null, l.numero + " · " + l.titolo));
+      r.appendChild(el("td", "n", euro(l.base)));
+      r.appendChild(el("td", "n", String(of.length)));
+      r.appendChild(el("td", "n", top ? euro(top.importo) : "—"));
+      var tdc = el("td", "chi-offre");
+      if (top){
+        var p = chiDi(top);
+        tdc.appendChild(el("div", null, p.nome + " " + p.cognome));
+        var c = el("div");
+        var tel = el("a", null, p.telefono); tel.href = "tel:" + String(p.telefono).replace(/[^\d+]/g, "");
+        var em = el("a", null, p.email); em.href = "mailto:" + p.email;
+        c.appendChild(tel); c.appendChild(document.createTextNode(" · ")); c.appendChild(em);
+        tdc.appendChild(c);
+        if (top.avviso_errore) tdc.appendChild(el("div", "stato ko", "Avviso non partito"));
+      } else tdc.textContent = "—";
+      r.appendChild(tdc);
+      var tdv = el("td"), lab = el("label", "spunta"), cb = el("input");
+      cb.type = "checkbox"; cb.checked = !!l.attivo;
+      lab.appendChild(cb); lab.appendChild(el("span", null, l.attivo ? "Visibile" : "Ritirato"));
+      lab.addEventListener("click", function(ev){ ev.stopPropagation(); });
+      cb.addEventListener("change", function(){
+        var mostra = cb.checked; cb.checked = !mostra;
+        chiedi({ titolo: mostra ? "Rimettere il lotto " + l.numero + " sulla pagina?" : "Ritirare il lotto " + l.numero + " dalla pagina?",
+                 testo: mostra ? "Torna visibile e si possono fare offerte." :
+                        "Sparisce dalla pagina dell'asta e non si possono più fare offerte." +
+                          (of.length === 1 ? " L'offerta già fatta resta registrata." : of.length ? " Le " + of.length + " offerte già fatte restano registrate." : ""),
+                 bottone: mostra ? "Rimetti" : "Ritira" }).then(function(ok){
+          if (!ok) return;
+          api("asta_lotti?numero=eq." + l.numero, { method:"PATCH", body:{ attivo:mostra }, prefer:"return=representation" })
+            .then(function(res){ if (!res || !res.length) throw new Error("modifica non permessa"); l.attivo = res[0].attivo; disegna(); messaggio(mostra ? "Lotto rimesso sulla pagina." : "Lotto ritirato dalla pagina."); })
+            .catch(function(e){ messaggio("Non salvato: " + e.message, true); });
+        });
+      });
+      tdv.appendChild(lab); r.appendChild(tdv);
+      tb.appendChild(r);
+
+      if (of.length){
+        var dr = el("tr", "dettaglio"); dr.hidden = !asta.aperti[l.numero];
+        var td = el("td"); td.colSpan = 6;
+        var ol = el("ol");
+        of.forEach(function(o){
+          var p = chiDi(o);
+          ol.appendChild(el("li", null, euro(o.importo) + " · " + p.nome + " " + p.cognome + " · " + p.telefono + " · " + p.email + " · " + dataOra(o.creato_il) +
+            (o.avviso_stato === "inviato" ? " · avvisato che è stata superata" : o.avviso_errore ? " · avviso non partito: " + o.avviso_errore : "")));
+        });
+        td.appendChild(ol); dr.appendChild(td); tb.appendChild(dr);
+        r.addEventListener("click", function(){ asta.aperti[l.numero] = !asta.aperti[l.numero]; dr.hidden = !asta.aperti[l.numero]; });
+      }
+    });
+    t.appendChild(tb); box.appendChild(t);
+  }
+
+  function csvAsta(){
+    var righe = [["Lotto","Titolo","Base","Offerte","Offerta più alta","Nome","Cognome","Telefono","Email","Seconda offerta","Seconda: nome e cognome","Seconda: telefono"]];
+    asta.lotti.forEach(function(l){
+      var of = offerteDi(l.numero), a = of[0], b = of[1];
+      var pa = a ? chiDi(a) : {}, pb = b ? chiDi(b) : {};
+      righe.push([l.numero, l.titolo, numCsv(l.base), of.length, a ? numCsv(a.importo) : "", pa.nome || "", pa.cognome || "", pa.telefono || "", pa.email || "",
+                  b ? numCsv(b.importo) : "", b ? pb.nome + " " + pb.cognome : "", pb.telefono || ""]);
+    });
+    return righe;
+  }
+
   /* ---------------------------------------------------------------- CSV */
 
+  function numCsv(n){ return Number(n).toFixed(2).replace(".", ","); }
   $("g-csv").addEventListener("click", function(){
     var lista = visibili();
     function c(v){ v = v == null ? "" : String(v); return /[";\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
-    function num(n){ return Number(n).toFixed(2).replace(".", ","); }
+    var num = numCsv;
+    if (sezione === "asta"){
+      scarica(csvAsta().map(function(r){ return r.map(c).join(";"); }).join("\r\n"), "asta-" + oggi() + ".csv");
+      return;
+    }
     var righe = [["Data","Nome","Cognome","Email","Telefono","Articolo","Taglia","Quantità","Prezzo","Importo","Totale pre-ordine","Pagato il","Ritirato il","Note","Note interne"]];
     lista.forEach(function(o){
       (o.righe || []).forEach(function(r){
@@ -765,12 +895,14 @@
       });
     });
     // Punto e virgola e BOM: Excel in italiano lo apre gia diviso in colonne e con gli accenti giusti.
-    var testo = "\ufeff" + righe.map(function(r){ return r.map(c).join(";"); }).join("\r\n");
-    var url = URL.createObjectURL(new Blob([testo], { type:"text/csv;charset=utf-8" }));
-    var a = el("a"); a.href = url; a.download = "preordini-" + vista.replace("_","-") + "-" + oggi() + ".csv";
+    scarica(righe.map(function(r){ return r.map(c).join(";"); }).join("\r\n"), "preordini-" + vista.replace("_","-") + "-" + oggi() + ".csv");
+  });
+  function scarica(testo, nome){
+    var url = URL.createObjectURL(new Blob(["\ufeff" + testo], { type:"text/csv;charset=utf-8" }));
+    var a = el("a"); a.href = url; a.download = nome;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
-  });
+  }
 
   /* ---------------------------------------------------------------- Avvio */
 

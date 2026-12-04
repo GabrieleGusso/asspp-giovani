@@ -14,6 +14,10 @@ gestione.js     la logica di quella pagina
 schema.sql      da eseguire una volta sola su Supabase
 email.sql       email automatiche (punto 6)
 gestione.sql    listino, stati dei pre-ordini e accesso alla gestione (punto 7)
+asta.html       la pagina dell'asta di beneficenza (/asta), con asta.js
+asta.sql        lotti, iscritti, offerte e avvisi dell'asta (punto 8)
+privacy.html    informativa sulla privacy (/privacy), per pre-ordini e asta
+img/asta/       le 42 foto dei lotti, numerate come i lotti
 stemma.svg      lo stemma, usato anche come icona della scheda del browser
 anteprima.jpg   immagine che compare quando il link viene condiviso
 img/            le 13 foto degli articoli
@@ -162,13 +166,79 @@ on conflict do nothing;
 
 Un account che non è in questa tabella può anche entrare, ma non vede nulla.
 
-**d. Chiudere le iscrizioni.** In **Authentication → Sign In / Providers**
-disattiva **Allow new users to sign up**: gli account li create solo voi.
+**d. Iscrizioni.** Se l'asta (punto 8) non è attiva, in **Authentication →
+Sign In / Providers** disattiva **Allow new users to sign up**. Con l'asta
+devono restare aperte, perché chi partecipa si registra da solo: non è un
+problema per la gestione, che vede solo chi è nella tabella `amministratori`.
 
 **e. Password dimenticata.** In **Authentication → URL Configuration** metti
 come Site URL `https://asspp-giovani.vercel.app` e aggiungi
 `https://asspp-giovani.vercel.app/gestione` fra i Redirect URLs. Così il link
 "Password dimenticata?" della pagina riporta alla scelta della nuova password.
+
+## 8. Asta di beneficenza
+
+La pagina `/asta` mostra i 42 lotti con foto, base d'asta, numero di offerte e
+offerta più alta, **mai il nome di chi l'ha fatta**. Per offrire bisogna
+registrarsi (nome, cognome, email, telefono, password) e confermare l'email.
+Ogni offerta passa da una conferma con spunta e non si può ritirare né
+modificare. Le pre-offerte chiudono **sabato 19 dicembre alle 23:59**; il
+rilancio minimo è di 2 € sotto i 50 €, 5 € sotto i 200 €, 10 € oltre. L'unica
+email automatica è l'avviso a chi viene superato.
+
+Nel gestionale, con il pulsante **Asta** in alto, vedete per ogni lotto la base,
+le offerte, la più alta con nome, telefono ed email, e cliccando la riga tutte
+le offerte. Da lì si può ritirare un lotto dalla pagina (con conferma) e
+scaricare il CSV per la sera dell'asta, con la prima e la seconda offerta di
+ogni lotto.
+
+Si prepara una volta sola, **dopo i punti 6 e 7**:
+
+**a. Il database.** In **SQL Editor** esegui tutto `asta.sql`. Date di
+chiusura e di cancellazione dei dati sono in cima al file
+(`asta_chiusura()` e `asta_conservazione()`), le basi d'asta nell'elenco dei
+lotti.
+
+**b. Iscrizioni aperte con conferma.** In **Authentication → Sign In /
+Providers** lascia attivo **Allow new users to sign up** e, in Email, attivo
+**Confirm email**.
+
+**c. Email di Supabase dalla vostra casella.** Senza questo passo Supabase
+manda le email di conferma solo ai membri del progetto, e poche all'ora. In
+**Authentication → Emails → SMTP Settings** attiva **Custom SMTP** con:
+host `smtp.gmail.com`, porta `465`, utente l'indirizzo Gmail dell'Associazione,
+password la stessa **password per le app** del punto 6, mittente
+"Associazione Ss. Pietro e Paolo". Inseriscila tu, non va scritta altrove.
+
+**d. Testi in italiano.** In **Authentication → Emails → Templates** cambia
+almeno **Confirm signup** e **Reset password**. Per esempio, oggetto
+"Conferma la tua iscrizione all'asta" e testo:
+
+```html
+<p>Ciao,</p>
+<p>per completare l'iscrizione all'asta di beneficenza dell'Associazione
+Ss. Pietro e Paolo conferma il tuo indirizzo:</p>
+<p><a href="{{ .ConfirmationURL }}">Conferma l'iscrizione</a></p>
+<p>Se non ti sei iscritto tu, ignora questa email.</p>
+```
+
+e per la password, oggetto "Scegli una nuova password", con lo stesso schema e
+il link "Scegli una nuova password".
+
+**e. Indirizzi di ritorno.** In **Authentication → URL Configuration** aggiungi
+`https://asspp-giovani.vercel.app/asta` fra i Redirect URLs, accanto a
+quello della gestione.
+
+**f. La funzione email.** Ripubblica `preordine-email` (stesso codice del punto
+6, ora contiene anche l'avviso di offerta superata). La coda degli avvisi usa lo
+stesso segreto e lo stesso indirizzo già salvati da `email.sql`.
+
+**g. Prova.** Registrati con un tuo indirizzo, conferma, fai un'offerta su un
+lotto, poi con un secondo indirizzo superala: al primo deve arrivare l'avviso.
+Se un avviso non parte, nel gestionale compare "Avviso non partito" sul lotto.
+
+I dati dell'asta (account, offerte, contatti) si cancellano da soli il
+**31 marzo 2027**, tranne gli account degli amministratori.
 
 ## Modifiche successive
 
