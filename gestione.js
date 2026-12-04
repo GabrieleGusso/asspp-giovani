@@ -422,13 +422,48 @@
   }
 
   // Quali articoli compaiono sulla pagina pubblica.
+  // Campo per cambiare un prezzo: il pulsante Salva compare solo se il valore
+  // cambia, e salva(nuovo) decide (con conferma) se applicarlo.
+  function campoPrezzo(opz){
+    var box = el("div", "campo-prezzo");
+    var inp = el("input"); inp.type = "text"; inp.inputMode = opz.interi ? "numeric" : "decimal";
+    inp.setAttribute("aria-label", opz.etichetta);
+    function mostra(v){ return opz.interi ? String(Number(v)) : Number(v).toFixed(2).replace(".", ","); }
+    inp.value = mostra(opz.valore);
+    var salva = el("button", "btn piccolo pieno", "Salva"); salva.type = "button"; salva.hidden = true;
+    box.appendChild(salva); box.appendChild(inp); box.appendChild(el("span", null, "€"));
+    function leggi(){
+      var t = inp.value.trim().replace(/\s/g, "").replace(",", ".");
+      if (!(opz.interi ? /^\d+$/ : /^\d+(\.\d{1,2})?$/).test(t)) return null;
+      return Number(t);
+    }
+    inp.addEventListener("input", function(){
+      var n = leggi();
+      salva.hidden = n === Number(opz.valore);
+      inp.setCustomValidity(n == null ? (opz.interi ? "Scrivi un importo in euro interi." : "Scrivi un importo, per esempio 25 o 25,50.") : "");
+    });
+    function invia(){
+      var n = leggi();
+      if (n == null){ inp.reportValidity(); return; }
+      if (n === Number(opz.valore)) return;
+      opz.salva(n).then(function(fatto){ if (!fatto){ inp.value = mostra(opz.valore); salva.hidden = true; } });
+    }
+    salva.addEventListener("click", invia);
+    inp.addEventListener("keydown", function(ev){
+      if (ev.key === "Enter"){ ev.preventDefault(); invia(); }
+      if (ev.key === "Escape"){ inp.value = mostra(opz.valore); salva.hidden = true; }
+    });
+    box.addEventListener("click", function(ev){ ev.stopPropagation(); });
+    return box;
+  }
+
   function catalogo(){
     var pezzi = {};
     ordini.filter(function(o){ return !o.archiviato_il; }).forEach(function(o){
       (o.righe || []).forEach(function(r){ pezzi[r.id] = (pezzi[r.id] || 0) + r.qta; });
     });
     var box = el("div");
-    box.appendChild(el("p", "muto", "Scegli quali articoli compaiono nella pagina dei pre-ordini. Un articolo nascosto non si può più ordinare, ma i pre-ordini già fatti restano e si possono modificare."));
+    box.appendChild(el("p", "muto", "Scegli quali articoli compaiono nella pagina dei pre-ordini e a che prezzo. Un articolo nascosto non si può più ordinare, ma i pre-ordini già fatti restano e si possono modificare. Un nuovo prezzo vale per i pre-ordini da quel momento: quelli già fatti tengono il prezzo di allora."));
     var t = el("table", "tabella");
     var tr = el("tr");
     [["Articolo"],["Prezzo","n"],["Pezzi pre-ordinati","n"],["Sulla pagina"]].forEach(function(c){ tr.appendChild(el("th", c[1], c[0])); });
@@ -437,7 +472,26 @@
     listino.forEach(function(p){
       var r = el("tr");
       r.appendChild(el("td", null, p.nome));
-      r.appendChild(el("td", "n", euro(p.prezzo)));
+      var tdp = el("td", "n");
+      tdp.appendChild(campoPrezzo({ valore:p.prezzo, etichetta:"Prezzo di " + p.nome, salva:function(nuovo){
+        return chiedi({ titolo:"Cambiare il prezzo di «" + p.nome + "»?",
+                        dettagli:["da " + euro(p.prezzo) + " a " + euro(nuovo)],
+                        testo:"Il nuovo prezzo compare subito sulla pagina e vale per i pre-ordini da adesso." +
+                          (pezzi[p.id] ? " I " + pezzi[p.id] + " pezzi già pre-ordinati restano al prezzo di allora, anche se modifichi quei pre-ordini." : ""),
+                        bottone:"Cambia prezzo" })
+          .then(function(ok){
+            if (!ok) return false;
+            return api("listino?id=eq." + encodeURIComponent(p.id), { method:"PATCH", body:{ prezzo:nuovo }, prefer:"return=representation" })
+              .then(function(res){
+                if (!res || !res.length) throw new Error("modifica non permessa");
+                p.prezzo = res[0].prezzo; disegna();
+                messaggio("Prezzo di " + p.nome + " ora " + euro(p.prezzo) + ".");
+                return true;
+              })
+              .catch(function(e){ messaggio("Non salvato: " + e.message, true); return false; });
+          });
+      }}));
+      r.appendChild(tdp);
       r.appendChild(el("td", "n", String(pezzi[p.id] || 0)));
       var td = el("td"), lab = el("label", "spunta"), cb = el("input");
       cb.type = "checkbox"; cb.checked = !!p.attivo;
@@ -622,6 +676,14 @@
 
   function prodotto(id){ for (var i = 0; i < listino.length; i++) if (listino[i].id === id) return listino[i]; return null; }
 
+  // Come nel database: un articolo che era gia nel pre-ordine tiene il prezzo
+  // di allora, uno aggiunto prende quello di oggi.
+  function prezzoInModifica(id){
+    var vecchia = inModifica && (inModifica.righe || []).filter(function(r){ return r.id === id; })[0];
+    if (vecchia) return Number(vecchia.prezzo);
+    var p = prodotto(id); return p ? Number(p.prezzo) : 0;
+  }
+
   function rigaModifica(r){
     var riga = el("div", "riga-mod");
     var sel = el("select"); sel.setAttribute("aria-label", "Articolo");
@@ -654,8 +716,9 @@
     riga.appendChild(sel); riga.appendChild(tg); riga.appendChild(qta); riga.appendChild(imp); riga.appendChild(via);
     riga._leggi = function(){
       var p = prodotto(sel.value), n = parseInt(qta.value, 10);
+      var pr = prezzoInModifica(sel.value);
       return { id:sel.value, nome:p ? p.nome : sel.value, taglia: p && p.taglie ? tg.value : "", qta:n,
-               prezzo: p ? Number(p.prezzo) : 0, totale: p && n > 0 ? Number(p.prezzo) * n : 0 };
+               prezzo: pr, totale: n > 0 ? pr * n : 0 };
     };
     riga._imp = imp;
     return riga;
@@ -805,7 +868,7 @@
       var d = el("div", "cifra"); d.appendChild(el("div", "v", String(x[0]))); d.appendChild(el("div", "d", x[1])); cifre.appendChild(d);
     });
 
-    box.appendChild(el("p", "muto", "Le offerte non si possono modificare né cancellare. Clicca un lotto per vedere tutte le offerte. Nomi e contatti li vedete solo voi: sulla pagina dell'asta compare solo l'importo più alto."));
+    box.appendChild(el("p", "muto", "Le offerte non si possono modificare né cancellare. La base d'asta si può cambiare finché il lotto non ha offerte. Clicca un lotto per vedere tutte le offerte. Nomi e contatti li vedete solo voi: sulla pagina dell'asta compare solo l'importo più alto."));
     var t = el("table", "tabella"), th = el("thead"), tr = el("tr");
     [["Lotto"],["Base","n"],["Offerte","n"],["Più alta","n"],["Chi"],["Sulla pagina"]].forEach(function(c){ tr.appendChild(el("th", c[1], c[0])); });
     th.appendChild(tr); t.appendChild(th);
@@ -814,7 +877,30 @@
       var of = offerteDi(l.numero), top = of[0];
       var r = el("tr", "lotto-riga" + (l.attivo ? "" : " spento"));
       r.appendChild(el("td", null, l.numero + " · " + l.titolo));
-      r.appendChild(el("td", "n", euro(l.base)));
+      var tdb = el("td", "n");
+      if (of.length){
+        tdb.textContent = euro(l.base); tdb.title = "Ha già offerte: la base non si può più cambiare";
+      } else {
+        tdb.appendChild(campoPrezzo({ valore:l.base, interi:true, etichetta:"Base d'asta del lotto " + l.numero, salva:function(nuovo){
+          if (nuovo < 1){ messaggio("La base deve essere almeno 1 €.", true); return Promise.resolve(false); }
+          return chiedi({ titolo:"Cambiare la base del lotto " + l.numero + "?",
+                          dettagli:[l.titolo, "da " + euro(l.base) + " a " + euro(nuovo)],
+                          testo:"La nuova base compare subito sulla pagina dell'asta ed è l'offerta minima. Si può cambiare solo finché nessuno ha offerto.",
+                          bottone:"Cambia base" })
+            .then(function(ok){
+              if (!ok) return false;
+              return api("asta_lotti?numero=eq." + l.numero, { method:"PATCH", body:{ base:nuovo }, prefer:"return=representation" })
+                .then(function(res){
+                  if (!res || !res.length) throw new Error("modifica non permessa");
+                  l.base = res[0].base; disegna();
+                  messaggio("Base del lotto " + l.numero + " ora " + euro(l.base) + ".");
+                  return true;
+                })
+                .catch(function(e){ messaggio("Non salvata: " + e.message, true); caricaAsta().then(disegna); return false; });
+            });
+        }}));
+      }
+      r.appendChild(tdb);
       r.appendChild(el("td", "n", String(of.length)));
       r.appendChild(el("td", "n", top ? euro(top.importo) : "—"));
       var tdc = el("td", "chi-offre");

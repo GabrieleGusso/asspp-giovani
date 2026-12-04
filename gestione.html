@@ -133,6 +133,12 @@ table.tabella{width:100%; border-collapse:collapse; font-size:13.5px; margin-bot
 .tabella td.n, .tabella th.n{text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap}
 .tabella tfoot td{font-weight:600}
 
+/* Campo prezzo nelle tabelle */
+.campo-prezzo{display:inline-flex; align-items:center; gap:6px; justify-content:flex-end}
+.campo-prezzo input[type=text]{width:84px; padding:6px 8px; font-size:14px; text-align:right; font-variant-numeric:tabular-nums}
+.btn.piccolo{padding:5px 10px; font-size:12.5px}
+.campo-prezzo .btn[hidden]{display:inline-block !important; visibility:hidden}
+
 /* Asta */
 .tabella tr.lotto-riga{cursor:pointer}
 .tabella tr.lotto-riga:hover td{background:var(--carta-2)}

@@ -32,7 +32,7 @@ Supabase Auth via fetch diretta, senza librerie, e permessi decisi da RLS in
 `gestione.sql` tramite la tabella `amministratori` e `is_admin()`. Ogni azione
 passa da una finestra di conferma. Il database ricalcola righe, pezzi e totale
 dal `listino` (trigger `preordini_prezzi`), sia sui nuovi pre-ordini sia sulle
-modifiche; lo storico delle modifiche fatte da utenti collegati e in
+modifiche, dove gli articoli gia presenti tengono il prezzo di allora; lo storico delle modifiche fatte da utenti collegati e in
 `preordini_storico`. La cancellazione e permessa solo sui pre-ordini archiviati.
 
 `asta.html` (servita come `/asta`) e l'asta di beneficenza per la GMG di Seoul
@@ -110,9 +110,11 @@ Descrizioni, foto e gruppi stanno nella lista `PRODOTTI` dentro `app.js`. Le
 taglie nell'elenco `TAGLIE` poco sopra, ripetute in `gestione.js` e nel trigger
 di `gestione.sql`. All'avvio la pagina legge `listino` (lettura pubblica):
 mostra solo gli articoli con `attivo` vero e ne usa il prezzo; se il database
-non risponde entro 4 secondi usa `PRODOTTI` com'e. `attivo` si cambia dal
-gestionale (vista Catalogo); i prezzi nel listino in cima a `gestione.sql`,
-che rieseguito non tocca `attivo`. Le immagini in `img/`
+non risponde entro 4 secondi usa `PRODOTTI` com'e. `attivo` e `prezzo` si
+cambiano dal gestionale (vista Catalogo); i valori in cima a `gestione.sql`
+sono solo quelli di partenza e rieseguirlo non li tocca. Le basi d'asta si
+cambiano dal gestionale (Asta) finche il lotto non ha offerte (trigger
+`asta_base_ferma`); rieseguire `asta.sql` non le tocca. Le immagini in `img/`
 sono gia ritagliate su sfondo comune, con prodotti allineati per categoria:
 una foto nuova va trattata allo stesso modo prima di sostituirla.
 

@@ -143,8 +143,9 @@ modificarlo (dati, articoli, taglie, quantità, note interne), rimandare l'email
 di conferma, archiviarlo e, solo dall'archivio, eliminarlo per sempre. Ogni
 azione chiede conferma prima di cambiare qualcosa, e le modifiche restano nello
 **Storico** del pre-ordine. In **Catalogo** sceglie quali articoli compaiono
-nella pagina dei pre-ordini: uno nascosto sparisce subito dalla pagina e non si
-può più ordinare. Il pulsante **Scarica CSV** esporta l'elenco che hai
+nella pagina dei pre-ordini e a che prezzo: uno nascosto sparisce subito dalla
+pagina e non si può più ordinare; un prezzo nuovo vale da quel momento, mentre
+i pre-ordini già fatti tengono il prezzo di allora. Il pulsante **Scarica CSV** esporta l'elenco che hai
 davanti, pronto per Excel.
 
 Si prepara una volta sola:
@@ -188,7 +189,7 @@ email automatica è l'avviso a chi viene superato.
 
 Nel gestionale, con il pulsante **Asta** in alto, vedete per ogni lotto la base,
 le offerte, la più alta con nome, telefono ed email, e cliccando la riga tutte
-le offerte. Da lì si può ritirare un lotto dalla pagina (con conferma) e
+le offerte. La base d'asta si cambia lì finché il lotto non ha offerte. Da lì si può ritirare un lotto dalla pagina (con conferma) e
 scaricare il CSV per la sera dell'asta, con la prima e la seconda offerta di
 ogni lotto.
 
@@ -244,9 +245,10 @@ I dati dell'asta (account, offerte, contatti) si cancellano da soli il
 
 Descrizioni e foto degli articoli stanno nella lista `PRODOTTI` dentro
 `app.js`; le taglie nell'elenco `TAGLIE` poco sopra. **Prezzi e articoli
-visibili li decide il listino del database**: cosa mostrare si sceglie dal
-gestionale, in Catalogo; per cambiare un prezzo si modifica il listino in cima a
-`gestione.sql` e lo si riesegue. Tieni allineati anche i prezzi in `app.js`:
+visibili li decide il listino del database**: cosa mostrare e a che prezzo si
+sceglie dal gestionale, in Catalogo (i prezzi in cima a `gestione.sql` sono
+solo quelli di partenza). Se cambi un prezzo, aggiornalo quando capita anche in
+`app.js`:
 servono solo se il database non risponde, e in quel caso la pagina mostra tutti
 gli articoli della lista (ma il database rifiuta comunque quelli nascosti).
 Per un articolo nuovo servono la riga in `PRODOTTI`, la foto in `img/` e la

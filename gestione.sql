@@ -14,9 +14,12 @@
 --    da qui, e il database ricalcola con questi ogni pre-ordine. La lista
 --    PRODOTTI in app.js tiene descrizioni e foto, e i prezzi di riserva se il
 --    listino non risponde: tienila allineata.
---    "attivo" dice se l'articolo compare sulla pagina: si cambia dalla
---    pagina di gestione, in Catalogo. Rieseguire questo file aggiorna nomi e
---    prezzi ma non tocca la scelta di cosa mostrare.
+--    Prezzo e "attivo" (se l'articolo compare sulla pagina) si cambiano dalla
+--    pagina di gestione, in Catalogo: i prezzi qui sotto sono solo quelli di
+--    partenza. Rieseguire questo file aggiorna nomi, taglie e ordine ma non
+--    tocca prezzi e scelta di cosa mostrare.
+--    Un pre-ordine tiene il prezzo del momento in cui e stato fatto, anche se
+--    poi il prezzo cambia o lo si modifica dalla gestione.
 -- --------------------------------------------------------------------------
 create table if not exists public.listino (
   id      text primary key,
@@ -42,8 +45,7 @@ insert into public.listino (id, nome, prezzo, taglie, ordine, attivo) values
   ('penna_in_alluminio',     'Penna in alluminio',       2, false, 12, true),
   ('ombrello',               'Ombrello nero',           20, false, 13, true)
 on conflict (id) do update set
-  nome = excluded.nome, prezzo = excluded.prezzo, taglie = excluded.taglie,
-  ordine = excluded.ordine;
+  nome = excluded.nome, taglie = excluded.taglie, ordine = excluded.ordine;
 
 alter table public.listino enable row level security;
 revoke all on table public.listino from anon, authenticated;
@@ -60,6 +62,7 @@ as $$
 declare
   r       jsonb;
   art     public.listino;
+  prezzo  numeric;
   taglia  text;
   qta     integer;
   nuove   jsonb   := '[]'::jsonb;
@@ -96,11 +99,22 @@ begin
       raise exception 'quantita non valida per %', art.nome;
     end if;
 
+    -- Nelle modifiche un articolo che era gia nel pre-ordine tiene il suo
+    -- prezzo di allora; quelli aggiunti prendono il prezzo di oggi.
+    prezzo := art.prezzo;
+    if tg_op = 'UPDATE' then
+      select coalesce((e->>'prezzo')::numeric, art.prezzo) into prezzo
+        from jsonb_array_elements(old.righe) e
+       where e->>'id' = art.id
+       limit 1;
+      prezzo := coalesce(prezzo, art.prezzo);
+    end if;
+
     nuove := nuove || jsonb_build_array(jsonb_build_object(
       'id', art.id, 'nome', art.nome, 'taglia', taglia, 'qta', qta,
-      'prezzo', art.prezzo, 'totale', art.prezzo * qta));
+      'prezzo', prezzo, 'totale', prezzo * qta));
     n     := n + qta;
-    somma := somma + art.prezzo * qta;
+    somma := somma + prezzo * qta;
   end loop;
 
   new.righe  := nuove;
@@ -159,7 +173,7 @@ revoke all on function public.is_admin() from public, anon;
 grant execute on function public.is_admin() to authenticated;
 
 -- Il listino e pubblico: la pagina lo legge per sapere cosa mostrare e a che
--- prezzo. Solo gli amministratori possono scegliere cosa mostrare.
+-- prezzo. Solo gli amministratori possono cambiare prezzi e cosa mostrare.
 grant select on table public.listino to anon, authenticated;
 drop policy if exists "amministratori leggono il listino" on public.listino;
 drop policy if exists "tutti leggono il listino" on public.listino;
@@ -167,12 +181,13 @@ create policy "tutti leggono il listino"
   on public.listino for select to anon, authenticated
   using (true);
 
-grant update (attivo) on table public.listino to authenticated;
+grant update (attivo, prezzo) on table public.listino to authenticated;
 drop policy if exists "amministratori scelgono cosa mostrare" on public.listino;
-create policy "amministratori scelgono cosa mostrare"
+drop policy if exists "amministratori modificano il listino" on public.listino;
+create policy "amministratori modificano il listino"
   on public.listino for update to authenticated
   using ((select public.is_admin()))
-  with check ((select public.is_admin()));
+  with check ((select public.is_admin()) and prezzo between 0 and 10000);
 
 -- Lettura, modifica e cancellazione dei pre-ordini.
 grant select on table public.preordini to authenticated;

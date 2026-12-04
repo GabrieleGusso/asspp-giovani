@@ -180,9 +180,11 @@ insert into public.asta_lotti (numero, categoria, titolo, descrizione, provenien
   (42, 'Musica e collezionismo istituzionale', 'Vinile e CD "Il Centenario della Banda Musicale dell''Arma dei Carabinieri" (Sanremo 2020)',
    'Edizione celebrativa sigillata comprensiva di disco in vinile LP e CD dedicati all''esibizione del Centenario della Banda Musicale dell''Arma dei Carabinieri al Festival di Sanremo 2020.',
    'Dono dal comando generale dei Carabinieri di Roma. Oggetto da collezione.', 25)
+-- Rieseguire il file aggiorna i testi ma non le basi d'asta, che si cambiano
+-- dal gestionale.
 on conflict (numero) do update set
   categoria = excluded.categoria, titolo = excluded.titolo, descrizione = excluded.descrizione,
-  provenienza = excluded.provenienza, base = excluded.base;
+  provenienza = excluded.provenienza;
 
 alter table public.asta_lotti enable row level security;
 revoke all on table public.asta_lotti from anon, authenticated;
@@ -197,11 +199,13 @@ drop policy if exists "chi e collegato vede i lotti" on public.asta_lotti;
 create policy "chi e collegato vede i lotti" on public.asta_lotti
   for select to authenticated
   using (attivo or (select public.is_admin()));
-grant update (attivo) on table public.asta_lotti to authenticated;
+grant update (attivo, base) on table public.asta_lotti to authenticated;
 drop policy if exists "amministratori ritirano i lotti" on public.asta_lotti;
-create policy "amministratori ritirano i lotti" on public.asta_lotti
+drop policy if exists "amministratori modificano i lotti" on public.asta_lotti;
+create policy "amministratori modificano i lotti" on public.asta_lotti
   for update to authenticated
-  using ((select public.is_admin())) with check ((select public.is_admin()));
+  using ((select public.is_admin()))
+  with check ((select public.is_admin()) and base = trunc(base) and base between 1 and 100000);
 
 -- --------------------------------------------------------------------------
 -- 2. Partecipanti: una riga per account, creata alla registrazione con i dati
@@ -307,6 +311,27 @@ drop policy if exists "ognuno vede le proprie offerte" on public.asta_offerte;
 create policy "ognuno vede le proprie offerte" on public.asta_offerte
   for select to authenticated
   using (user_id = (select auth.uid()) or (select public.is_admin()));
+
+-- La base d'asta si puo cambiare solo finche il lotto non ha offerte: dopo,
+-- chi ha offerto ha accettato quella base e il minimo dipende dalle offerte.
+create or replace function public.asta_base_ferma()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if new.base <> old.base and exists (select 1 from public.asta_offerte where lotto = old.numero) then
+    raise exception 'Il lotto % ha già delle offerte: la base d''asta non si può più cambiare.', old.numero;
+  end if;
+  return new;
+end;
+$$;
+revoke all on function public.asta_base_ferma() from public, anon, authenticated;
+drop trigger if exists asta_base_ferma on public.asta_lotti;
+create trigger asta_base_ferma
+  before update of base on public.asta_lotti
+  for each row execute function public.asta_base_ferma();
 
 -- Quello che vedono tutti: per lotto, quante offerte e la piu alta. Niente nomi.
 create or replace function public.asta_stato()
