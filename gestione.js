@@ -1,0 +1,749 @@
+/* Gestione dei pre-ordini: pagina riservata agli amministratori.
+   Accesso con email e password di Supabase Auth; quello che si vede e si puo
+   fare lo decidono le regole RLS in gestione.sql, non questa pagina. */
+(function(){
+  "use strict";
+
+  var SUPABASE_URL = "https://yjccxzgincnywepxspkh.supabase.co";
+  var SUPABASE_KEY = "sb_publishable_Twj2f91gzL603YbBySManA_O7e2gv1V";
+  var TAGLIE = ["S","M","L","XL","2XL"];
+  var CHIAVE_SESSIONE = "sspp-gestione";
+
+  var sessione = null;     // { access_token, refresh_token, expires_at, email }
+  var ordini = [];
+  var listino = [];
+  var vista = "da_pagare";
+  var cerca = "";
+  var evidenzia = null;
+
+  function $(id){ return document.getElementById(id); }
+  function el(tag, cls, testo){
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (testo != null) e.textContent = testo;
+    return e;
+  }
+  function euro(n){ return Number(n || 0).toLocaleString("it-IT", { minimumFractionDigits:2, maximumFractionDigits:2 }) + " €"; }
+  function data(s){ return s ? new Date(s).toLocaleDateString("it-IT", { day:"numeric", month:"short", year:"numeric" }) : ""; }
+  function dataOra(s){ return s ? new Date(s).toLocaleString("it-IT", { day:"numeric", month:"short", hour:"2-digit", minute:"2-digit" }) : ""; }
+  function oggi(){ var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0,10); }
+  // Una data scelta nel calendario diventa mezzogiorno di quel giorno, cosi non scivola sul giorno prima.
+  function daCalendario(v){ return v ? new Date(v + "T12:00:00").toISOString() : new Date().toISOString(); }
+  function nomeDi(o){ return (o.nome + " " + o.cognome).trim(); }
+  function pezziTesto(n){ return n + (n === 1 ? " pezzo" : " pezzi"); }
+
+  var timerMsg;
+  function messaggio(testo, ko){
+    var m = $("messaggio");
+    m.textContent = testo; m.className = "messaggio" + (ko ? " ko" : ""); m.hidden = false;
+    clearTimeout(timerMsg); timerMsg = setTimeout(function(){ m.hidden = true; }, ko ? 7000 : 3500);
+  }
+
+  /* ---------------------------------------------------------------- Sessione */
+
+  function salvaSessione(s, ricorda){
+    sessione = s;
+    try{
+      localStorage.removeItem(CHIAVE_SESSIONE); sessionStorage.removeItem(CHIAVE_SESSIONE);
+      if (s) (ricorda ? localStorage : sessionStorage).setItem(CHIAVE_SESSIONE, JSON.stringify(s));
+    }catch(e){}
+  }
+  function ricordata(){ try{ return !!localStorage.getItem(CHIAVE_SESSIONE); }catch(e){ return false; } }
+  function leggiSessione(){
+    try{
+      var s = localStorage.getItem(CHIAVE_SESSIONE) || sessionStorage.getItem(CHIAVE_SESSIONE);
+      return s ? JSON.parse(s) : null;
+    }catch(e){ return null; }
+  }
+  function daRisposta(j){
+    return { access_token:j.access_token, refresh_token:j.refresh_token,
+             expires_at: j.expires_at || (Math.floor(Date.now()/1000) + (j.expires_in || 3600)),
+             email: j.user && j.user.email };
+  }
+
+  function auth(percorso, corpo, metodo, token){
+    var h = { "apikey":SUPABASE_KEY, "Content-Type":"application/json" };
+    if (token) h.Authorization = "Bearer " + token;
+    return fetch(SUPABASE_URL + "/auth/v1/" + percorso, { method:metodo || "POST", headers:h, body: corpo ? JSON.stringify(corpo) : undefined })
+      .then(function(r){
+        return r.text().then(function(t){
+          var j = {}; try{ j = t ? JSON.parse(t) : {}; }catch(e){}
+          if (!r.ok){
+            var err = new Error(j.msg || j.error_description || j.message || ("HTTP " + r.status));
+            err.status = r.status; err.codice = j.error_code || j.error; throw err;
+          }
+          return j;
+        });
+      });
+  }
+
+  var rinnovo = null;
+  function rinnova(){
+    if (!sessione || !sessione.refresh_token) return Promise.reject(new Error("sessione scaduta"));
+    if (!rinnovo){
+      var ricorda = ricordata();
+      rinnovo = auth("token?grant_type=refresh_token", { refresh_token:sessione.refresh_token })
+        .then(function(j){ salvaSessione(daRisposta(j), ricorda); })
+        .finally(function(){ rinnovo = null; });
+    }
+    return rinnovo;
+  }
+  function tokenValido(){
+    if (!sessione) return Promise.reject(new Error("non collegato"));
+    if (sessione.expires_at - 60 > Date.now()/1000) return Promise.resolve(sessione.access_token);
+    return rinnova().then(function(){ return sessione.access_token; });
+  }
+
+  // Chiamata alla REST API con il token di chi e collegato; se scade, rinnova e riprova una volta.
+  function api(percorso, opzioni, giaRiprovato){
+    opzioni = opzioni || {};
+    return tokenValido().then(function(token){
+      var h = { "apikey":SUPABASE_KEY, "Authorization":"Bearer " + token };
+      if (opzioni.body) h["Content-Type"] = "application/json";
+      if (opzioni.prefer) h.Prefer = opzioni.prefer;
+      return fetch(SUPABASE_URL + "/rest/v1/" + percorso, {
+        method: opzioni.method || "GET", headers:h,
+        body: opzioni.body ? JSON.stringify(opzioni.body) : undefined
+      });
+    }).then(function(r){
+      if (r.status === 401 && !giaRiprovato){
+        return rinnova().then(function(){ return api(percorso, opzioni, true); });
+      }
+      return r.text().then(function(t){
+        var j = null; try{ j = t ? JSON.parse(t) : null; }catch(e){}
+        if (!r.ok){
+          if (r.status === 401) esci(true);
+          throw new Error((j && (j.message || j.hint)) || ("HTTP " + r.status));
+        }
+        return j;
+      });
+    });
+  }
+
+  function mostra(quale){
+    $("v-accesso").hidden = quale !== "accesso";
+    $("v-nuova").hidden = quale !== "nuova";
+    $("v-gestione").hidden = quale !== "gestione";
+  }
+
+  function entra(){
+    return api("rpc/is_admin", { method:"POST", body:{} }).then(function(ok){
+      if (ok !== true){
+        esci(true);
+        var e = $("a-errore");
+        e.textContent = "Questo account non è abilitato alla gestione dei pre-ordini."; e.hidden = false;
+        return;
+      }
+      $("g-chi").textContent = sessione.email || "";
+      mostra("gestione");
+      return carica();
+    });
+  }
+
+  function esci(silenzioso){
+    var s = sessione;
+    salvaSessione(null);
+    ordini = [];
+    if (s && !silenzioso) auth("logout", null, "POST", s.access_token).catch(function(){});
+    $("a-pwd").value = "";
+    mostra("accesso");
+  }
+
+  $("f-accesso").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var email = $("a-email").value.trim(), pwd = $("a-pwd").value, err = $("a-errore");
+    err.hidden = true;
+    if (!email || !pwd){ err.textContent = "Servono email e password."; err.hidden = false; return; }
+    $("a-entra").disabled = true;
+    auth("token?grant_type=password", { email:email, password:pwd })
+      .then(function(j){ salvaSessione(daRisposta(j), $("a-ricorda").checked); $("a-pwd").value = ""; return entra(); })
+      .catch(function(e){
+        err.textContent = e.status === 400 ? "Email o password non corrette." :
+                          e.status === 429 ? "Troppi tentativi: riprova tra qualche minuto." :
+                          "Accesso non riuscito: " + e.message;
+        err.hidden = false;
+      })
+      .finally(function(){ $("a-entra").disabled = false; });
+  });
+
+  $("a-dimenticata").addEventListener("click", function(){
+    var email = $("a-email").value.trim(), err = $("a-errore");
+    if (!email){ err.textContent = "Scrivi prima la tua email, poi premi di nuovo «Password dimenticata?»."; err.hidden = false; return; }
+    var dove = location.origin + location.pathname;
+    auth("recover?redirect_to=" + encodeURIComponent(dove), { email:email })
+      .then(function(){ err.hidden = true; messaggio("Se l'indirizzo è abilitato, ti arriva un'email con il link per scegliere una nuova password."); })
+      .catch(function(e){ err.textContent = "Invio non riuscito: " + e.message; err.hidden = false; });
+  });
+
+  $("f-nuova").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var p1 = $("n-pwd").value, p2 = $("n-pwd2").value, err = $("n-errore");
+    err.hidden = true;
+    if (p1.length < 12){ err.textContent = "La password deve avere almeno 12 caratteri."; err.hidden = false; return; }
+    if (p1 !== p2){ err.textContent = "Le due password non coincidono."; err.hidden = false; return; }
+    tokenValido()
+      .then(function(t){ return auth("user", { password:p1 }, "PUT", t); })
+      .then(function(){ $("n-pwd").value = $("n-pwd2").value = ""; messaggio("Password aggiornata."); return entra(); })
+      .catch(function(e){ err.textContent = "Non riuscito: " + e.message; err.hidden = false; });
+  });
+
+  $("g-password").addEventListener("click", function(){ mostra("nuova"); });
+  $("g-esci").addEventListener("click", function(){ esci(false); });
+  $("g-aggiorna").addEventListener("click", function(){ carica().then(function(){ messaggio("Elenco aggiornato."); }); });
+
+  /* ---------------------------------------------------------------- Dati */
+
+  function carica(){
+    return Promise.all([
+      api("preordini?select=*&order=creato_il.desc"),
+      api("listino?select=*&order=ordine")
+    ]).then(function(r){
+      ordini = r[0] || []; listino = r[1] || [];
+      if (evidenzia) mostraOrdine(); else disegna();
+    }).catch(function(e){ messaggio("Non riesco a leggere i pre-ordini: " + e.message, true); });
+  }
+
+  // Apre la linguetta giusta e porta in vista il pre-ordine del link nell'email di avviso.
+  function mostraOrdine(){
+    var o = trova(evidenzia);
+    evidenzia = null;
+    if (!o){ disegna(); messaggio("Pre-ordine non trovato: forse è stato eliminato.", true); return; }
+    vista = categoria(o); cerca = ""; $("g-cerca").value = "";
+    disegna();
+    var nodo = document.querySelector('[data-id="' + o.id + '"]');
+    if (nodo){ nodo.classList.add("evidenza"); nodo.scrollIntoView({ block:"center" }); }
+  }
+  window.addEventListener("hashchange", function(){
+    var h = location.hash.slice(1);
+    if (/^[0-9a-f-]{36}$/i.test(h) && !$("v-gestione").hidden){ evidenzia = h.toLowerCase(); mostraOrdine(); }
+  });
+
+  function trova(id){ for (var i = 0; i < ordini.length; i++) if (ordini[i].id === id) return ordini[i]; return null; }
+
+  function categoria(o){
+    if (o.archiviato_il) return "archiviati";
+    if (!o.pagato_il) return "da_pagare";
+    if (!o.ritirato_il) return "da_ritirare";
+    return "completati";
+  }
+
+  var VISTE = [
+    { id:"da_pagare",   nome:"Da pagare" },
+    { id:"da_ritirare", nome:"Da ritirare" },
+    { id:"completati",  nome:"Completati" },
+    { id:"tutti",       nome:"Tutti" },
+    { id:"archiviati",  nome:"Archiviati" },
+    { id:"articoli",    nome:"Per articolo" }
+  ];
+
+  function inVista(o, v){
+    if (v === "tutti" || v === "articoli") return !o.archiviato_il;
+    return categoria(o) === v;
+  }
+  function corrisponde(o){
+    if (!cerca) return true;
+    var t = [o.nome, o.cognome, o.email, o.telefono, o.note, o.note_interne].join(" ").toLowerCase();
+    return cerca.split(/\s+/).every(function(p){ return t.indexOf(p) >= 0; });
+  }
+  function visibili(){ return ordini.filter(function(o){ return inVista(o, vista) && corrisponde(o); }); }
+
+  /* ---------------------------------------------------------------- Disegno */
+
+  function disegna(){
+    disegnaCifre();
+    disegnaLinguette();
+    var box = $("g-elenco");
+    box.textContent = "";
+    $("g-csv").hidden = vista === "articoli";
+    $("g-cerca").hidden = vista === "articoli";
+    if (vista === "articoli"){ box.appendChild(tabellaArticoli()); return; }
+    var lista = visibili();
+    if (!lista.length){
+      box.appendChild(el("div", "vuoto", cerca ? "Nessun pre-ordine corrisponde alla ricerca." : "Nessun pre-ordine qui."));
+      return;
+    }
+    lista.forEach(function(o){ box.appendChild(scheda(o)); });
+  }
+
+  function disegnaCifre(){
+    var attivi = ordini.filter(function(o){ return !o.archiviato_il; });
+    function somma(a){ return a.reduce(function(s,o){ return s + Number(o.totale); }, 0); }
+    var daPagare = attivi.filter(function(o){ return !o.pagato_il; });
+    var pagati = attivi.filter(function(o){ return o.pagato_il; });
+    var daRitirare = pagati.filter(function(o){ return !o.ritirato_il; });
+    var pezzi = attivi.reduce(function(s,o){ return s + o.pezzi; }, 0);
+    var c = [
+      [attivi.length, "pre-ordini, " + pezziTesto(pezzi)],
+      [euro(somma(attivi)), "totale dei pre-ordini"],
+      [euro(somma(pagati)), "incassato, " + pagati.length + " pagati"],
+      [euro(somma(daPagare)), "da incassare, " + daPagare.length + " in attesa"],
+      [daRitirare.length, "pagati da ritirare"]
+    ];
+    var box = $("g-cifre"); box.textContent = "";
+    c.forEach(function(x){
+      var d = el("div", "cifra");
+      d.appendChild(el("div", "v", String(x[0])));
+      d.appendChild(el("div", "d", x[1]));
+      box.appendChild(d);
+    });
+  }
+
+  function disegnaLinguette(){
+    var box = $("g-linguette"); box.textContent = "";
+    VISTE.forEach(function(v){
+      var b = el("button", "linguetta", v.nome);
+      b.type = "button";
+      b.setAttribute("aria-pressed", v.id === vista ? "true" : "false");
+      if (v.id !== "articoli"){
+        var n = ordini.filter(function(o){ return inVista(o, v.id); }).length;
+        b.appendChild(el("span", "n", String(n)));
+      }
+      b.addEventListener("click", function(){ vista = v.id; disegna(); });
+      box.appendChild(b);
+    });
+  }
+
+  function stato(testo, tipo){ return el("span", "stato " + (tipo || ""), testo); }
+
+  function scheda(o){
+    var a = el("article", "ordine");
+    a.setAttribute("data-id", o.id);
+
+    var capo = el("div", "capo");
+    capo.appendChild(el("h3", null, nomeDi(o)));
+    capo.appendChild(el("span", "quando", dataOra(o.creato_il)));
+    capo.appendChild(el("span", "tot", euro(o.totale)));
+    a.appendChild(capo);
+
+    var cont = el("div", "contatti");
+    var m = el("a", null, o.email); m.href = "mailto:" + o.email; cont.appendChild(m);
+    if (o.telefono){ var t = el("a", null, o.telefono); t.href = "tel:" + o.telefono.replace(/[^\d+]/g, ""); cont.appendChild(t); }
+    cont.appendChild(el("span", null, pezziTesto(o.pezzi)));
+    a.appendChild(cont);
+
+    var st = el("div", "stati");
+    st.appendChild(o.pagato_il ? stato("Pagato il " + data(o.pagato_il), "ok") : stato("Da pagare", "attesa"));
+    if (o.ritirato_il) st.appendChild(stato("Ritirato il " + data(o.ritirato_il), "ok"));
+    else if (o.pagato_il) st.appendChild(stato("Da ritirare", "attesa"));
+    if (o.archiviato_il) st.appendChild(stato("Archiviato il " + data(o.archiviato_il)));
+    if (o.conferma_stato === "inviata") st.appendChild(stato("Conferma inviata"));
+    else if (o.conferma_stato === "saltata") st.appendChild(stato("Conferma non inviata (troppi invii)", "ko"));
+    else if (o.email_errore) st.appendChild(stato("Conferma non partita: " + o.email_errore.slice(0, 80), "ko"));
+    else st.appendChild(stato("Conferma in invio"));
+    if (o.modificato_il) st.appendChild(stato("Modificato il " + data(o.modificato_il)));
+    a.appendChild(st);
+
+    var ul = el("ul", "righe");
+    (o.righe || []).forEach(function(r){
+      var li = el("li");
+      li.appendChild(el("span", null, r.nome + (r.taglia ? " · taglia " + r.taglia : "")));
+      var q = el("span", "num");
+      q.appendChild(el("span", "q", "×" + r.qta + "  "));
+      q.appendChild(document.createTextNode(euro(r.totale)));
+      li.appendChild(q);
+      ul.appendChild(li);
+    });
+    a.appendChild(ul);
+
+    if (o.note){ var n = el("p", "nota-ordine"); n.appendChild(el("b", null, "Note")); n.appendChild(document.createTextNode(o.note)); a.appendChild(n); }
+    if (o.note_interne){ var ni = el("p", "nota-ordine"); ni.appendChild(el("b", null, "Interne")); ni.appendChild(document.createTextNode(o.note_interne)); a.appendChild(ni); }
+
+    var az = el("div", "azioni");
+    function bottone(testo, fn, cls){ var b = el("button", "btn " + (cls || ""), testo); b.type = "button"; b.addEventListener("click", fn); az.appendChild(b); return b; }
+
+    if (!o.archiviato_il){
+      if (!o.pagato_il) bottone("Segna pagato", function(){ segnaPagato(o); }, "pieno");
+      else if (!o.ritirato_il) bottone("Segna ritirato", function(){ segnaRitirato(o); }, "pieno");
+      bottone("Modifica", function(){ apriModifica(o); });
+      if (o.pagato_il) bottone("Togli pagato", function(){ togliPagato(o); });
+      if (o.ritirato_il) bottone("Togli ritirato", function(){ togliRitirato(o); });
+      bottone("Rinvia conferma", function(){ rinviaConferma(o); });
+      az.appendChild(el("span", "spazio"));
+      bottone("Storico", function(ev){ storico(o, a, ev.currentTarget); });
+      bottone("Archivia", function(){ archivia(o); });
+    } else {
+      bottone("Ripristina", function(){ ripristina(o); }, "pieno");
+      az.appendChild(el("span", "spazio"));
+      bottone("Storico", function(ev){ storico(o, a, ev.currentTarget); });
+      bottone("Elimina definitivamente", function(){ elimina(o); }, "pericolo");
+    }
+    a.appendChild(az);
+    return a;
+  }
+
+  function tabellaArticoli(){
+    var mappa = {}, ordine = [];
+    var pos = {}; listino.forEach(function(p, i){ pos[p.id] = i; });
+    ordini.filter(function(o){ return !o.archiviato_il; }).forEach(function(o){
+      (o.righe || []).forEach(function(r){
+        var k = r.id + "|" + (r.taglia || "");
+        if (!mappa[k]){ mappa[k] = { id:r.id, nome:r.nome, taglia:r.taglia || "", pezzi:0, pagati:0, ritirati:0, valore:0 }; ordine.push(k); }
+        var x = mappa[k];
+        x.pezzi += r.qta; x.valore += Number(r.totale);
+        if (o.pagato_il) x.pagati += r.qta;
+        if (o.ritirato_il) x.ritirati += r.qta;
+      });
+    });
+    ordine.sort(function(a, b){
+      var A = mappa[a], B = mappa[b];
+      return (pos[A.id] - pos[B.id]) || (TAGLIE.indexOf(A.taglia) - TAGLIE.indexOf(B.taglia));
+    });
+    if (!ordine.length) return el("div", "vuoto", "Ancora nessun articolo pre-ordinato.");
+    var t = el("table", "tabella");
+    var th = el("thead"), tr = el("tr");
+    [["Articolo"],["Taglia"],["Pezzi","n"],["Di cui pagati","n"],["Ritirati","n"],["Valore","n"]].forEach(function(c){ tr.appendChild(el("th", c[1], c[0])); });
+    th.appendChild(tr); t.appendChild(th);
+    var tb = el("tbody"), tot = { pezzi:0, pagati:0, ritirati:0, valore:0 };
+    ordine.forEach(function(k){
+      var x = mappa[k], r = el("tr");
+      r.appendChild(el("td", null, x.nome));
+      r.appendChild(el("td", null, x.taglia || "—"));
+      r.appendChild(el("td", "n", String(x.pezzi)));
+      r.appendChild(el("td", "n", String(x.pagati)));
+      r.appendChild(el("td", "n", String(x.ritirati)));
+      r.appendChild(el("td", "n", euro(x.valore)));
+      tot.pezzi += x.pezzi; tot.pagati += x.pagati; tot.ritirati += x.ritirati; tot.valore += x.valore;
+      tb.appendChild(r);
+    });
+    t.appendChild(tb);
+    var tf = el("tfoot"), rf = el("tr");
+    rf.appendChild(el("td", null, "Totale")); rf.appendChild(el("td"));
+    rf.appendChild(el("td", "n", String(tot.pezzi))); rf.appendChild(el("td", "n", String(tot.pagati)));
+    rf.appendChild(el("td", "n", String(tot.ritirati))); rf.appendChild(el("td", "n", euro(tot.valore)));
+    tf.appendChild(rf); t.appendChild(tf);
+    return t;
+  }
+
+  $("g-cerca").addEventListener("input", function(){ cerca = this.value.trim().toLowerCase(); disegna(); });
+
+  /* ---------------------------------------------------------------- Conferme */
+
+  // Ogni modifica passa da qui: nulla cambia finche non si preme Conferma.
+  // Risolve con { data, spunta } oppure null se si annulla.
+  function chiedi(opz){
+    var d = $("d-conferma");
+    $("c-titolo").textContent = opz.titolo;
+    $("c-testo").textContent = opz.testo || "";
+    var det = $("c-dettagli"); det.textContent = "";
+    if (opz.dettagli && opz.dettagli.length){
+      var ul = el("ul"); opz.dettagli.forEach(function(x){ ul.appendChild(el("li", null, x)); });
+      det.appendChild(ul); det.hidden = false;
+    } else det.hidden = true;
+    $("c-data-riga").hidden = !opz.data;
+    $("c-data").value = oggi();
+    $("c-spunta-riga").hidden = !opz.spunta;
+    $("c-spunta").checked = !!opz.spuntaVal;
+    $("c-spunta-testo").textContent = opz.spunta || "";
+    $("c-parola-riga").hidden = !opz.parola;
+    $("c-parola").value = "";
+    $("c-parola-et").textContent = opz.parola ? "Per confermare scrivi " + opz.parola : "";
+    var ok = $("c-ok");
+    ok.textContent = opz.bottone || "Conferma";
+    ok.className = "btn pieno" + (opz.pericolo ? " pericolo" : "");
+    ok.disabled = !!opz.parola;
+
+    return new Promise(function(risolvi){
+      function suParola(){ ok.disabled = $("c-parola").value.trim().toUpperCase() !== opz.parola; }
+      function chiudi(valore){
+        $("f-conferma").removeEventListener("submit", suInvio);
+        $("c-annulla").removeEventListener("click", suAnnulla);
+        $("c-parola").removeEventListener("input", suParola);
+        d.removeEventListener("cancel", suAnnulla);
+        if (d.open) d.close();
+        risolvi(valore);
+      }
+      function suInvio(ev){ ev.preventDefault(); if (!ok.disabled) chiudi({ data:$("c-data").value, spunta:$("c-spunta").checked }); }
+      function suAnnulla(ev){ if (ev) ev.preventDefault(); chiudi(null); }
+      $("f-conferma").addEventListener("submit", suInvio);
+      $("c-annulla").addEventListener("click", suAnnulla);
+      $("c-parola").addEventListener("input", suParola);
+      d.addEventListener("cancel", suAnnulla);
+      d.showModal();
+      (opz.parola ? $("c-parola") : $("c-annulla")).focus();
+    });
+  }
+
+  function aggiorna(o, campi, okTesto){
+    return api("preordini?id=eq." + encodeURIComponent(o.id), { method:"PATCH", body:campi, prefer:"return=representation" })
+      .then(function(r){
+        if (!r || !r.length) throw new Error("modifica non permessa");
+        var i = ordini.indexOf(o); if (i >= 0) ordini[i] = r[0];
+        disegna();
+        messaggio(okTesto);
+        return r[0];
+      })
+      .catch(function(e){ messaggio("Non salvato: " + e.message, true); throw e; });
+  }
+
+  function segnaPagato(o){
+    chiedi({ titolo:"Segnare come pagato?", testo:nomeDi(o) + ", " + euro(o.totale) + ". Indica il giorno del bonifico.",
+             data:true, bottone:"Segna pagato" })
+      .then(function(r){ if (r) aggiorna(o, { pagato_il:daCalendario(r.data) }, "Segnato come pagato.").catch(function(){}); });
+  }
+  function segnaRitirato(o){
+    chiedi({ titolo:"Segnare come ritirato?", testo:nomeDi(o) + ", " + pezziTesto(o.pezzi) + ".", data:true, bottone:"Segna ritirato" })
+      .then(function(r){ if (r) aggiorna(o, { ritirato_il:daCalendario(r.data) }, "Segnato come ritirato.").catch(function(){}); });
+  }
+  function togliPagato(o){
+    var dett = o.ritirato_il ? ["Il pre-ordine risulta anche ritirato: quel segno resta."] : null;
+    chiedi({ titolo:"Togliere il segno di pagato?", testo:nomeDi(o) + " tornerà fra i pre-ordini da pagare.", dettagli:dett, bottone:"Togli pagato" })
+      .then(function(r){ if (r) aggiorna(o, { pagato_il:null }, "Segno di pagato tolto.").catch(function(){}); });
+  }
+  function togliRitirato(o){
+    chiedi({ titolo:"Togliere il segno di ritirato?", testo:nomeDi(o) + " tornerà fra i pre-ordini da ritirare.", bottone:"Togli ritirato" })
+      .then(function(r){ if (r) aggiorna(o, { ritirato_il:null }, "Segno di ritirato tolto.").catch(function(){}); });
+  }
+  function archivia(o){
+    var dett = [];
+    if (!o.pagato_il) dett.push("Non risulta pagato.");
+    else if (!o.ritirato_il) dett.push("È pagato ma non ancora ritirato.");
+    chiedi({ titolo:"Archiviare il pre-ordine?", testo:nomeDi(o) + ", " + euro(o.totale) +
+             ". Sparisce dagli elenchi e dai conteggi, ma resta in Archiviati e si può ripristinare.",
+             dettagli:dett, bottone:"Archivia" })
+      .then(function(r){ if (r) aggiorna(o, { archiviato_il:new Date().toISOString() }, "Pre-ordine archiviato.").catch(function(){}); });
+  }
+  function ripristina(o){
+    chiedi({ titolo:"Ripristinare il pre-ordine?", testo:nomeDi(o) + " torna fra i pre-ordini attivi.", bottone:"Ripristina" })
+      .then(function(r){ if (r) aggiorna(o, { archiviato_il:null }, "Pre-ordine ripristinato.").catch(function(){}); });
+  }
+  function rinviaConferma(o){
+    chiedi({ titolo:"Inviare di nuovo la conferma?", testo:"A " + o.email + " arriva di nuovo l'email di conferma con il riepilogo attuale e i dati per il pagamento, entro un paio di minuti.",
+             bottone:"Invia" })
+      .then(function(r){ if (r) aggiorna(o, campiRinvio(), "Conferma in invio.").catch(function(){}); });
+  }
+  function campiRinvio(){ return { conferma_stato:null, email_tentativi:0, email_prossimo:new Date().toISOString(), email_errore:null }; }
+
+  function elimina(o){
+    chiedi({ titolo:"Eliminare definitivamente?", pericolo:true, parola:"ELIMINA", bottone:"Elimina per sempre",
+             testo:"Il pre-ordine di " + nomeDi(o) + " e tutti i suoi dati vengono cancellati dal database. Non si può annullare.",
+             dettagli:["Usalo per esempio quando qualcuno chiede la cancellazione dei propri dati.",
+                       "Nello storico resta solo una riga senza dati personali: data, pezzi e importo."] })
+      .then(function(r){
+        if (!r) return;
+        api("preordini?id=eq." + encodeURIComponent(o.id), { method:"DELETE", prefer:"return=representation" })
+          .then(function(res){
+            if (!res || !res.length) throw new Error("cancellazione non permessa");
+            ordini = ordini.filter(function(x){ return x.id !== o.id; });
+            disegna(); messaggio("Pre-ordine eliminato.");
+          })
+          .catch(function(e){ messaggio("Non eliminato: " + e.message, true); });
+      });
+  }
+
+  /* ---------------------------------------------------------------- Storico */
+
+  var NOMI_CAMPI = { nome:"nome", cognome:"cognome", email:"email", telefono:"telefono", note:"note", righe:"articoli",
+                     pagato_il:"pagato", ritirato_il:"ritirato", archiviato_il:"archiviato", note_interne:"note interne",
+                     conferma_stato:"conferma" };
+  function valoreLeggibile(k, v){
+    if (v == null || v === "") return "—";
+    if (/_il$/.test(k)) return data(v);
+    if (k === "righe") return v.map(function(r){ return r.nome + (r.taglia ? " " + r.taglia : "") + " ×" + r.qta; }).join(", ");
+    return String(v);
+  }
+  function storico(o, nodo, bottone){
+    var vecchio = nodo.querySelector(".storico");
+    if (vecchio){ vecchio.remove(); bottone.textContent = "Storico"; return; }
+    var box = el("div", "storico", "Carico…");
+    nodo.appendChild(box);
+    bottone.textContent = "Chiudi storico";
+    api("preordini_storico?select=*&preordine_id=eq." + encodeURIComponent(o.id) + "&order=il.desc")
+      .then(function(righe){
+        box.textContent = "";
+        if (!righe || !righe.length){ box.textContent = "Nessuna modifica dalla pagina di gestione."; return; }
+        var ul = el("ul");
+        righe.forEach(function(s){
+          var parti = Object.keys(s.dopo || {}).map(function(k){
+            return (NOMI_CAMPI[k] || k) + ": " + valoreLeggibile(k, s.prima[k]) + " → " + valoreLeggibile(k, s.dopo[k]);
+          });
+          ul.appendChild(el("li", null, dataOra(s.il) + (s.chi ? ", " + s.chi : "") + " · " + (parti.join("; ") || s.azione)));
+        });
+        box.appendChild(ul);
+      })
+      .catch(function(e){ box.textContent = "Storico non disponibile: " + e.message; });
+  }
+
+  /* ---------------------------------------------------------------- Modifica */
+
+  var inModifica = null;
+
+  function prodotto(id){ for (var i = 0; i < listino.length; i++) if (listino[i].id === id) return listino[i]; return null; }
+
+  function rigaModifica(r){
+    var riga = el("div", "riga-mod");
+    var sel = el("select"); sel.setAttribute("aria-label", "Articolo");
+    listino.forEach(function(p){
+      if (!p.attivo && p.id !== r.id) return;
+      var op = el("option", null, p.nome + " · " + euro(p.prezzo)); op.value = p.id; sel.appendChild(op);
+    });
+    sel.value = r.id;
+    var tg = el("select"); tg.setAttribute("aria-label", "Taglia");
+    var qta = el("input"); qta.type = "number"; qta.min = "1"; qta.max = "99"; qta.step = "1"; qta.value = String(r.qta || 1);
+    qta.setAttribute("aria-label", "Quantità"); qta.inputMode = "numeric";
+    var imp = el("span", "imp");
+    var via = el("button", "via", "×"); via.type = "button"; via.setAttribute("aria-label", "Togli questa riga");
+
+    function taglie(){
+      var p = prodotto(sel.value), prima = tg.value || r.taglia;
+      tg.textContent = "";
+      if (p && p.taglie){
+        TAGLIE.forEach(function(t){ var op = el("option", null, t); op.value = t; tg.appendChild(op); });
+        tg.value = TAGLIE.indexOf(prima) >= 0 ? prima : "M";
+        tg.disabled = false;
+      } else {
+        var op = el("option", null, "—"); op.value = ""; tg.appendChild(op); tg.disabled = true;
+      }
+    }
+    sel.addEventListener("change", function(){ taglie(); ricalcola(); });
+    qta.addEventListener("input", ricalcola);
+    via.addEventListener("click", function(){ riga.remove(); ricalcola(); });
+    taglie();
+
+    riga.appendChild(sel); riga.appendChild(tg); riga.appendChild(qta); riga.appendChild(imp); riga.appendChild(via);
+    riga._leggi = function(){
+      var p = prodotto(sel.value), n = parseInt(qta.value, 10);
+      return { id:sel.value, nome:p ? p.nome : sel.value, taglia: p && p.taglie ? tg.value : "", qta:n,
+               prezzo: p ? Number(p.prezzo) : 0, totale: p && n > 0 ? Number(p.prezzo) * n : 0 };
+    };
+    riga._imp = imp;
+    return riga;
+  }
+
+  function righeInModifica(){
+    return Array.prototype.map.call($("m-righe").children, function(n){ return n._leggi(); });
+  }
+
+  function ricalcola(){
+    var tot = 0;
+    Array.prototype.forEach.call($("m-righe").children, function(n){
+      var r = n._leggi(); n._imp.textContent = euro(r.totale); tot += r.totale;
+    });
+    $("m-totale").textContent = euro(tot);
+  }
+
+  function apriModifica(o){
+    inModifica = o;
+    $("m-titolo").textContent = "Modifica pre-ordine di " + nomeDi(o);
+    $("m-nome").value = o.nome; $("m-cognome").value = o.cognome; $("m-email").value = o.email;
+    $("m-tel").value = o.telefono || ""; $("m-note").value = o.note || ""; $("m-interne").value = o.note_interne || "";
+    var box = $("m-righe"); box.textContent = "";
+    (o.righe || []).forEach(function(r){ box.appendChild(rigaModifica(r)); });
+    $("m-errore").hidden = true;
+    ricalcola();
+    $("d-modifica").showModal();
+  }
+
+  $("m-aggiungi").addEventListener("click", function(){
+    var primo = listino.filter(function(p){ return p.attivo; })[0];
+    if (!primo) return;
+    var r = rigaModifica({ id:primo.id, taglia:"", qta:1 });
+    $("m-righe").appendChild(r); ricalcola();
+    r.querySelector("select").focus();
+  });
+  $("m-annulla").addEventListener("click", function(){ $("d-modifica").close(); });
+
+  function descriviRighe(a){ return a.map(function(r){ return r.nome + (r.taglia ? " " + r.taglia : "") + " ×" + r.qta; }).join(", "); }
+  function chiaveRighe(a){
+    return a.map(function(r){ return r.id + "|" + (r.taglia || "") + "|" + r.qta; }).sort().join(";");
+  }
+
+  $("f-modifica").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var o = inModifica, err = $("m-errore");
+    err.hidden = true;
+    function errore(t){ err.textContent = t; err.hidden = false; }
+
+    var righe = righeInModifica();
+    // Le righe con lo stesso articolo e la stessa taglia si sommano.
+    var unite = {}, ordineChiavi = [];
+    for (var i = 0; i < righe.length; i++){
+      var r = righe[i];
+      if (!(r.qta >= 1 && r.qta <= 99)) return errore("Controlla le quantità: da 1 a 99 per riga.");
+      var k = r.id + "|" + r.taglia;
+      if (unite[k]){ unite[k].qta += r.qta; unite[k].totale += r.totale; }
+      else { unite[k] = r; ordineChiavi.push(k); }
+    }
+    righe = ordineChiavi.map(function(k){ return unite[k]; });
+    if (!righe.length) return errore("Il pre-ordine deve avere almeno un articolo. Per annullarlo, archivialo.");
+
+    var nuovi = {
+      nome: $("m-nome").value.trim(), cognome: $("m-cognome").value.trim(), email: $("m-email").value.trim(),
+      telefono: $("m-tel").value.trim() || null, note: $("m-note").value.trim() || null,
+      note_interne: $("m-interne").value.trim() || null
+    };
+    if (!nuovi.nome || !nuovi.cognome) return errore("Servono nome e cognome.");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(nuovi.email)) return errore("L'email non sembra valida.");
+
+    var campi = {}, dett = [];
+    var etichette = { nome:"Nome", cognome:"Cognome", email:"Email", telefono:"Telefono", note:"Note", note_interne:"Note interne" };
+    Object.keys(nuovi).forEach(function(k){
+      if ((o[k] || null) !== nuovi[k]){ campi[k] = nuovi[k]; dett.push(etichette[k] + ": " + (o[k] || "—") + " → " + (nuovi[k] || "—")); }
+    });
+    var nuovoTot = righe.reduce(function(s, r){ return s + r.totale; }, 0);
+    var righeCambiate = chiaveRighe(righe) !== chiaveRighe(o.righe || []);
+    if (righeCambiate){
+      campi.righe = righe.map(function(r){ return { id:r.id, nome:r.nome, taglia:r.taglia, qta:r.qta, prezzo:r.prezzo, totale:r.totale }; });
+      dett.push("Articoli: " + descriviRighe(o.righe || []) + " → " + descriviRighe(righe));
+      if (Number(o.totale) !== nuovoTot) dett.push("Totale: " + euro(o.totale) + " → " + euro(nuovoTot));
+    }
+    if (!dett.length){ $("d-modifica").close(); messaggio("Nessuna modifica da salvare."); return; }
+    if (o.pagato_il && righeCambiate && Number(o.totale) !== nuovoTot){
+      dett.push("Attenzione: risulta già pagato " + euro(o.totale) + ". Concorda la differenza con " + nuovi.nome + ".");
+    }
+
+    $("d-modifica").close();
+    var importante = righeCambiate || campi.email;
+    chiedi({ titolo:"Salvare le modifiche?", testo:"Pre-ordine di " + nomeDi(o) + ".", dettagli:dett,
+             spunta: "Invia a " + nuovi.email + " l'email di conferma aggiornata", spuntaVal: !!importante, bottone:"Salva" })
+      .then(function(r){
+        if (!r){ $("d-modifica").showModal(); return; }
+        if (r.spunta){ var x = campiRinvio(); Object.keys(x).forEach(function(k){ campi[k] = x[k]; }); }
+        aggiorna(o, campi, r.spunta ? "Modifiche salvate, conferma in invio." : "Modifiche salvate.")
+          .catch(function(){ $("d-modifica").showModal(); });
+      });
+  });
+
+  /* ---------------------------------------------------------------- CSV */
+
+  $("g-csv").addEventListener("click", function(){
+    var lista = visibili();
+    function c(v){ v = v == null ? "" : String(v); return /[";\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+    function num(n){ return Number(n).toFixed(2).replace(".", ","); }
+    var righe = [["Data","Nome","Cognome","Email","Telefono","Articolo","Taglia","Quantità","Prezzo","Importo","Totale pre-ordine","Pagato il","Ritirato il","Note","Note interne"]];
+    lista.forEach(function(o){
+      (o.righe || []).forEach(function(r){
+        righe.push([data(o.creato_il), o.nome, o.cognome, o.email, o.telefono, r.nome, r.taglia, r.qta, num(r.prezzo), num(r.totale),
+                    num(o.totale), data(o.pagato_il), data(o.ritirato_il), o.note, o.note_interne]);
+      });
+    });
+    // Punto e virgola e BOM: Excel in italiano lo apre gia diviso in colonne e con gli accenti giusti.
+    var testo = "\ufeff" + righe.map(function(r){ return r.map(c).join(";"); }).join("\r\n");
+    var url = URL.createObjectURL(new Blob([testo], { type:"text/csv;charset=utf-8" }));
+    var a = el("a"); a.href = url; a.download = "preordini-" + vista.replace("_","-") + "-" + oggi() + ".csv";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+  });
+
+  /* ---------------------------------------------------------------- Avvio */
+
+  var hash = location.hash.slice(1);
+  if (/access_token=/.test(hash)){
+    // Arrivo dal link "password dimenticata": la sessione e nell'indirizzo.
+    var p = {}; hash.split("&").forEach(function(x){ var i = x.indexOf("="); p[decodeURIComponent(x.slice(0,i))] = decodeURIComponent(x.slice(i+1)); });
+    history.replaceState(null, "", location.pathname);
+    salvaSessione({ access_token:p.access_token, refresh_token:p.refresh_token,
+                    expires_at: Number(p.expires_at) || (Math.floor(Date.now()/1000) + Number(p.expires_in || 3600)) }, false);
+    if (p.type === "recovery"){ mostra("nuova"); }
+    else entra().catch(function(){ esci(true); });
+  } else if (/error_description=/.test(hash)){
+    history.replaceState(null, "", location.pathname);
+    mostra("accesso");
+    var e = $("a-errore"); e.textContent = "Il link non è più valido: chiedine uno nuovo."; e.hidden = false;
+  } else {
+    if (/^[0-9a-f-]{36}$/i.test(hash)) evidenzia = hash.toLowerCase();
+    sessione = leggiSessione();
+    if (sessione){
+      entra().catch(function(){ esci(true); });
+    } else mostra("accesso");
+  }
+})();

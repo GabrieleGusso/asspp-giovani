@@ -9,7 +9,11 @@ index.html      la pagina: struttura e stile
 app.js          prodotti, prezzi e logica (qui dentro vanno i due valori di Supabase)
 vercel.json     impostazioni di sicurezza del sito
 fonts/          i caratteri della pagina, ospitati qui invece che su Google
+gestione.html   la pagina riservata per gestire i pre-ordini (/gestione)
+gestione.js     la logica di quella pagina
 schema.sql      da eseguire una volta sola su Supabase
+email.sql       email automatiche (punto 6)
+gestione.sql    listino, stati dei pre-ordini e accesso alla gestione (punto 7)
 stemma.svg      lo stemma, usato anche come icona della scheda del browser
 anteprima.jpg   immagine che compare quando il link viene condiviso
 img/            le 13 foto degli articoli
@@ -65,13 +69,10 @@ Da lì in avanti ogni push su `main` ripubblica il sito da solo.
 
 ## 5. Leggere i pre-ordini
 
-Nella dashboard Supabase, **Table Editor → preordini**: una riga per invio, con
-il dettaglio degli articoli nella colonna `righe`. In fondo a `schema.sql`
-trovi due interrogazioni già pronte, una per vedere gli invii in ordine di
-arrivo e una che somma i pezzi per articolo e taglia, che è il numero che serve
-quando si ordina al fornitore.
-
-Per esportare: nel Table Editor, menu della tabella, **Download as CSV**.
+Si leggono e si gestiscono dalla pagina riservata
+https://asspp-giovani.vercel.app/gestione, che si prepara al punto 7. Anche
+l'email di avviso di ogni nuovo pre-ordine porta lì, direttamente su quel
+pre-ordine.
 
 ## 6. Email automatiche
 
@@ -128,9 +129,52 @@ dalla stessa email, o più di 60 in dieci minuti in tutto. Oltre 3 pre-ordini
 in 24 ore dalla stessa email la conferma non parte più, mentre l'avviso a voi
 arriva sempre, con un'indicazione.
 
+## 7. Pagina di gestione
+
+Dalla pagina `/gestione` chi è amministratore vede tutti i pre-ordini divisi in
+**Da pagare**, **Da ritirare**, **Completati**, **Archiviati**, più un riepilogo
+**Per articolo** con i pezzi per taglia, che è quello che serve per ordinare al
+fornitore. Per ogni pre-ordine può segnare pagato e ritirato (con la data),
+modificarlo (dati, articoli, taglie, quantità, note interne), rimandare l'email
+di conferma, archiviarlo e, solo dall'archivio, eliminarlo per sempre. Ogni
+azione chiede conferma prima di cambiare qualcosa, e le modifiche restano nello
+**Storico** del pre-ordine. Il pulsante **Scarica CSV** esporta l'elenco che hai
+davanti, pronto per Excel.
+
+Si prepara una volta sola:
+
+**a. Il database.** In **SQL Editor** esegui tutto `gestione.sql`.
+
+**b. L'utente.** In **Authentication → Users → Add user → Create new user**
+inserisci l'email dell'amministratore e una password lunga, con **Auto Confirm
+User** attivo. La password non va scritta da nessuna parte se non in un
+gestore di password.
+
+**c. Abilitarlo.** In **SQL Editor**:
+
+```sql
+insert into public.amministratori (user_id)
+select id from auth.users where email = 'giovani.asspp.scv@gmail.com'
+on conflict do nothing;
+```
+
+Un account che non è in questa tabella può anche entrare, ma non vede nulla.
+
+**d. Chiudere le iscrizioni.** In **Authentication → Sign In / Providers**
+disattiva **Allow new users to sign up**: gli account li create solo voi.
+
+**e. Password dimenticata.** In **Authentication → URL Configuration** metti
+come Site URL `https://asspp-giovani.vercel.app` e aggiungi
+`https://asspp-giovani.vercel.app/gestione` fra i Redirect URLs. Così il link
+"Password dimenticata?" della pagina riporta alla scelta della nuova password.
+
 ## Modifiche successive
 
 Prezzi, descrizioni e articoli stanno nella lista `PRODOTTI` dentro
-`app.js`, in chiaro. Per togliere un articolo basta cancellare la sua riga;
-per cambiare un prezzo, cambiare il numero. Le taglie disponibili sono
-nell'elenco `TAGLIE` poco sopra.
+`app.js`, in chiaro. Le taglie disponibili sono nell'elenco `TAGLIE` poco
+sopra. **Nomi e prezzi vanno cambiati anche nel listino in cima a
+`gestione.sql`**, che poi va rieseguito: è il database a calcolare gli importi
+di ogni pre-ordine, così nessuno può salvare prezzi diversi da quelli veri. Se
+i due elenchi non coincidono vale il prezzo del database. Per togliere un
+articolo, oltre a cancellarlo da `app.js`, in SQL Editor:
+`update public.listino set attivo = false where id = '...';`

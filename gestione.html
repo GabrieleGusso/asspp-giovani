@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Gestione pre-ordini | Associazione Ss. Pietro e Paolo</title>
+<link rel="icon" href="stemma.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"EB Garamond"; font-style:normal; font-weight:400 600; font-display:swap; src:url(fonts/eb-garamond.woff2) format("woff2")}
+@font-face{font-family:"Inter"; font-style:normal; font-weight:400 600; font-display:swap; src:url(fonts/inter.woff2) format("woff2")}
+
+:root{
+  --carta:#FBFAF8; --carta-2:#F2F0EA; --inchiostro:#1A2134; --inchiostro-2:#5E6372;
+  --filo:#DCD8CE; --oro:#9A7A32; --rosso:#8E1B23; --verde:#2F6B45;
+  --ombra:0 1px 2px rgba(26,33,52,.06), 0 8px 24px rgba(26,33,52,.07);
+  --display:"EB Garamond", "Iowan Old Style", Palatino, Georgia, serif;
+  --testo:"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  --raggio:4px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --carta:#13151D; --carta-2:#1B1E28; --inchiostro:#E9E7E1; --inchiostro-2:#9A9CA6;
+    --filo:#2C303C; --oro:#C8A353; --rosso:#D2666C; --verde:#6DB48A;
+    --ombra:0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35);
+    color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html,body{margin:0}
+body{background:var(--carta); color:var(--inchiostro); font-family:var(--testo); font-size:14.5px; line-height:1.5;
+     -webkit-font-smoothing:antialiased}
+.gutter{padding-left:max(16px, env(safe-area-inset-left,0px)); padding-right:max(16px, env(safe-area-inset-right,0px))}
+.wrap{max-width:1080px; margin:0 auto}
+.stemma{background:currentColor; -webkit-mask:url(stemma.svg) center/contain no-repeat; mask:url(stemma.svg) center/contain no-repeat}
+h1,h2,h3{font-family:var(--display); font-weight:500; margin:0; line-height:1.15}
+a{color:inherit}
+.muto{color:var(--inchiostro-2)}
+.num{font-variant-numeric:tabular-nums; white-space:nowrap}
+
+/* Controlli */
+.btn{font:inherit; font-size:13.5px; padding:8px 14px; border-radius:var(--raggio); cursor:pointer; line-height:1.3;
+     border:1px solid var(--filo); background:var(--carta); color:var(--inchiostro)}
+.btn:hover{border-color:var(--inchiostro-2)}
+.btn:focus-visible, .linguetta:focus-visible, .link:focus-visible{outline:2px solid var(--oro); outline-offset:2px}
+.btn.pieno{background:var(--inchiostro); border-color:var(--inchiostro); color:var(--carta)}
+.btn.pieno:hover{opacity:.9}
+.btn.pericolo{color:var(--rosso); border-color:var(--rosso)}
+.btn.pericolo.pieno{background:var(--rosso); color:#fff}
+.btn[disabled]{opacity:.45; cursor:default}
+.link{border:0; background:none; padding:0; font:inherit; color:var(--inchiostro-2); text-decoration:underline; cursor:pointer}
+label.et{display:block; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--inchiostro-2); margin-bottom:5px}
+input[type=text], input[type=email], input[type=tel], input[type=password], input[type=search], input[type=date],
+input[type=number], select, textarea{
+  width:100%; padding:9px 11px; border:1px solid var(--filo); border-radius:var(--raggio);
+  background:var(--carta); color:var(--inchiostro); font:inherit; font-size:15px}
+input:focus-visible, select:focus-visible, textarea:focus-visible{outline:2px solid var(--oro); outline-offset:1px}
+textarea{min-height:70px; resize:vertical}
+.spunta{display:flex; gap:9px; align-items:flex-start; font-size:13.5px}
+.spunta input{margin-top:3px; accent-color:var(--oro)}
+.errore{color:var(--rosso); font-size:13.5px; margin:10px 0 0}
+
+/* Accesso */
+.accesso{min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px 16px; background:var(--carta-2)}
+.scheda-accesso{width:100%; max-width:380px; background:var(--carta); border:1px solid var(--filo); border-radius:var(--raggio);
+     padding:28px 24px 24px; box-shadow:var(--ombra)}
+.scheda-accesso .stemma{width:44px; height:50px; margin:0 auto 12px; color:var(--inchiostro)}
+.scheda-accesso h1{font-size:26px; text-align:center}
+.scheda-accesso p.sotto{text-align:center; color:var(--inchiostro-2); margin:4px 0 20px; font-size:13.5px}
+.scheda-accesso .riga{margin-bottom:14px}
+.scheda-accesso .btn.pieno{width:100%; padding:11px; font-size:14.5px; margin-top:4px}
+.scheda-accesso .sotto-link{text-align:center; margin-top:14px; font-size:13px}
+
+/* Testata */
+.testata{background:var(--carta-2); border-bottom:1px solid var(--filo); position:sticky; top:0; z-index:20}
+.testata .wrap{display:flex; align-items:center; gap:14px; padding-block:12px; flex-wrap:wrap}
+.testata .stemma{width:26px; height:30px; flex:none}
+.testata h1{font-size:22px; flex:1; min-width:160px}
+.testata .chi{font-size:12.5px; color:var(--inchiostro-2)}
+.testata .comandi{display:flex; gap:8px; flex-wrap:wrap}
+
+/* Numeri in alto */
+.cifre{display:flex; flex-wrap:wrap; gap:1px; background:var(--filo);
+       border:1px solid var(--filo); border-radius:var(--raggio); overflow:hidden; margin:22px 0 18px}
+.cifra{background:var(--carta); padding:12px 14px; flex:1 1 150px}
+.cifra .v{font-family:var(--display); font-size:26px; line-height:1.1; font-variant-numeric:tabular-nums}
+.cifra .d{font-size:12px; color:var(--inchiostro-2)}
+
+/* Linguette e ricerca */
+.strumenti{display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-bottom:14px}
+.linguette{display:flex; border:1px solid var(--filo); border-radius:var(--raggio); overflow-x:auto; max-width:100%; scrollbar-width:none}
+.linguetta{font:inherit; font-size:13px; padding:8px 13px; white-space:nowrap; flex:none; border:0; border-right:1px solid var(--filo);
+           background:var(--carta); color:var(--inchiostro-2); cursor:pointer}
+.linguetta:last-child{border-right:0}
+.linguetta[aria-pressed="true"]{background:var(--inchiostro); color:var(--carta)}
+.linguetta .n{font-variant-numeric:tabular-nums; opacity:.75; margin-left:4px}
+.strumenti input[type=search]{max-width:280px; flex:1; min-width:180px}
+.strumenti .destra{margin-left:auto}
+
+/* Pre-ordini */
+.elenco{display:flex; flex-direction:column; gap:12px; margin-bottom:40px}
+.vuoto{padding:36px 16px; text-align:center; color:var(--inchiostro-2); border:1px dashed var(--filo); border-radius:var(--raggio)}
+.ordine{background:var(--carta); border:1px solid var(--filo); border-radius:var(--raggio); padding:14px 16px}
+.ordine.evidenza{border-color:var(--oro); box-shadow:0 0 0 2px var(--oro)}
+.ordine .capo{display:flex; align-items:baseline; gap:10px; flex-wrap:wrap}
+.ordine h3{font-size:21px}
+.ordine .quando{font-size:12.5px; color:var(--inchiostro-2)}
+.ordine .tot{margin-left:auto; font-family:var(--display); font-size:22px; font-variant-numeric:tabular-nums}
+.ordine .contatti{font-size:13px; color:var(--inchiostro-2); margin:2px 0 10px; display:flex; gap:4px 14px; flex-wrap:wrap}
+.ordine .contatti a{color:var(--inchiostro-2)}
+.stati{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px}
+.stato{font-size:11.5px; letter-spacing:.04em; padding:2px 8px; border-radius:20px; border:1px solid var(--filo); color:var(--inchiostro-2)}
+.stato.ok{color:var(--verde); border-color:var(--verde)}
+.stato.attesa{color:var(--oro); border-color:var(--oro)}
+.stato.ko{color:var(--rosso); border-color:var(--rosso)}
+.righe{list-style:none; margin:0 0 10px; padding:0; border-top:1px solid var(--filo); font-size:13.5px}
+.righe li{display:flex; gap:12px; justify-content:space-between; padding:6px 0; border-bottom:1px solid var(--filo)}
+.righe .q{color:var(--inchiostro-2)}
+.nota-ordine{font-size:13px; margin:0 0 8px; padding:8px 10px; background:var(--carta-2); border-radius:var(--raggio)}
+.nota-ordine b{font-weight:600; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--inchiostro-2); margin-right:6px}
+.azioni{display:flex; gap:8px; flex-wrap:wrap; margin-top:12px}
+.azioni .spazio{flex:1}
+.storico{margin-top:10px; font-size:12.5px; color:var(--inchiostro-2); border-top:1px solid var(--filo); padding-top:8px}
+.storico ul{margin:4px 0 0; padding-left:18px}
+
+/* Riepilogo per articolo */
+table.tabella{width:100%; border-collapse:collapse; font-size:13.5px; margin-bottom:40px; background:var(--carta)}
+.tabella th, .tabella td{text-align:left; padding:8px 10px; border-bottom:1px solid var(--filo)}
+.tabella th{font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--inchiostro-2); font-weight:500}
+.tabella td.n, .tabella th.n{text-align:right; font-variant-numeric:tabular-nums}
+.tabella tfoot td{font-weight:600}
+
+/* Finestre */
+dialog{border:1px solid var(--filo); border-radius:var(--raggio); padding:0; background:var(--carta); color:var(--inchiostro);
+       width:min(560px, calc(100vw - 24px)); max-height:calc(100vh - 24px); box-shadow:var(--ombra)}
+dialog::backdrop{background:rgba(12,15,24,.55)}
+dialog .dentro{padding:20px 20px 4px}
+dialog h2{font-size:24px; margin-bottom:8px}
+dialog .testo{margin:0 0 12px}
+dialog .dettagli{font-size:13px; background:var(--carta-2); border-radius:var(--raggio); padding:10px 12px; margin:0 0 12px}
+dialog .dettagli ul{margin:0; padding-left:18px}
+dialog .piede{display:flex; justify-content:flex-end; gap:8px; padding:12px 20px 18px; flex-wrap:wrap}
+dialog .riga{margin-bottom:12px}
+.due{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+@media (max-width:520px){ .due{grid-template-columns:1fr} }
+#d-modifica{width:min(720px, calc(100vw - 24px))}
+.righe-mod{border-top:1px solid var(--filo); margin-bottom:8px}
+.riga-mod{display:grid; grid-template-columns:1fr 90px 76px 80px 34px; gap:8px; align-items:center; padding:7px 0; border-bottom:1px solid var(--filo)}
+@media (max-width:560px){ .riga-mod{grid-template-columns:1fr 80px 64px 34px} .riga-mod .imp{display:none} }
+.riga-mod .imp{text-align:right; font-variant-numeric:tabular-nums; font-size:13.5px}
+.riga-mod .via{border:1px solid var(--filo); background:var(--carta); color:var(--rosso); border-radius:var(--raggio); height:36px; cursor:pointer; font-size:16px}
+.totale-mod{display:flex; justify-content:space-between; align-items:center; margin:8px 0 14px; font-size:14px}
+.totale-mod .num{font-family:var(--display); font-size:20px}
+.avviso{font-size:13px; color:var(--rosso); margin:0 0 12px}
+
+.messaggio{position:fixed; left:50%; bottom:20px; transform:translateX(-50%); background:var(--inchiostro); color:var(--carta);
+           padding:10px 16px; border-radius:var(--raggio); font-size:13.5px; box-shadow:var(--ombra); z-index:60; max-width:calc(100vw - 32px)}
+.messaggio.ko{background:var(--rosso); color:#fff}
+@media (prefers-reduced-motion: reduce){ *{transition:none !important; scroll-behavior:auto !important} }
+</style>
+</head>
+<body>
+
+<!-- Accesso -->
+<section class="accesso" id="v-accesso" hidden>
+  <form class="scheda-accesso" id="f-accesso" novalidate>
+    <div class="stemma" aria-hidden="true"></div>
+    <h1>Gestione pre-ordini</h1>
+    <p class="sotto">Associazione Ss. Pietro e Paolo · accesso riservato</p>
+    <div class="riga"><label class="et" for="a-email">Email</label>
+      <input type="email" id="a-email" autocomplete="username" required></div>
+    <div class="riga"><label class="et" for="a-pwd">Password</label>
+      <input type="password" id="a-pwd" autocomplete="current-password" required></div>
+    <div class="riga"><label class="spunta"><input type="checkbox" id="a-ricorda"> Resta collegato su questo dispositivo</label></div>
+    <button class="btn pieno" type="submit" id="a-entra">Entra</button>
+    <p class="errore" id="a-errore" role="alert" hidden></p>
+    <p class="sotto-link"><button type="button" class="link" id="a-dimenticata">Password dimenticata?</button></p>
+  </form>
+</section>
+
+<!-- Nuova password, dopo il link ricevuto per email -->
+<section class="accesso" id="v-nuova" hidden>
+  <form class="scheda-accesso" id="f-nuova" novalidate>
+    <div class="stemma" aria-hidden="true"></div>
+    <h1>Nuova password</h1>
+    <p class="sotto">Almeno 12 caratteri.</p>
+    <div class="riga"><label class="et" for="n-pwd">Nuova password</label>
+      <input type="password" id="n-pwd" autocomplete="new-password" minlength="12" required></div>
+    <div class="riga"><label class="et" for="n-pwd2">Ripeti la password</label>
+      <input type="password" id="n-pwd2" autocomplete="new-password" minlength="12" required></div>
+    <button class="btn pieno" type="submit">Salva la password</button>
+    <p class="errore" id="n-errore" role="alert" hidden></p>
+  </form>
+</section>
+
+<!-- Gestione -->
+<div id="v-gestione" hidden>
+  <header class="testata">
+    <div class="wrap gutter">
+      <div class="stemma" aria-hidden="true"></div>
+      <h1>Gestione pre-ordini</h1>
+      <span class="chi" id="g-chi"></span>
+      <div class="comandi">
+        <button class="btn" type="button" id="g-aggiorna">Aggiorna</button>
+        <button class="btn" type="button" id="g-password">Cambia password</button>
+        <button class="btn" type="button" id="g-esci">Esci</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap gutter">
+    <div class="cifre" id="g-cifre"></div>
+
+    <div class="strumenti">
+      <div class="linguette" id="g-linguette" role="group" aria-label="Quali pre-ordini mostrare"></div>
+      <input type="search" id="g-cerca" placeholder="Cerca nome, email, telefono" aria-label="Cerca">
+      <button class="btn destra" type="button" id="g-csv">Scarica CSV</button>
+    </div>
+
+    <div id="g-elenco" class="elenco" aria-live="polite"></div>
+  </main>
+</div>
+
+<!-- Conferma di un'azione -->
+<dialog id="d-conferma" aria-labelledby="c-titolo">
+  <form method="dialog" id="f-conferma">
+    <div class="dentro">
+      <h2 id="c-titolo"></h2>
+      <p class="testo" id="c-testo"></p>
+      <div class="dettagli" id="c-dettagli" hidden></div>
+      <div class="riga" id="c-data-riga" hidden><label class="et" for="c-data">Data</label><input type="date" id="c-data"></div>
+      <div class="riga" id="c-spunta-riga" hidden><label class="spunta"><input type="checkbox" id="c-spunta"> <span id="c-spunta-testo"></span></label></div>
+      <div class="riga" id="c-parola-riga" hidden><label class="et" for="c-parola" id="c-parola-et"></label><input type="text" id="c-parola" autocomplete="off"></div>
+    </div>
+    <div class="piede">
+      <button class="btn" type="button" id="c-annulla">Annulla</button>
+      <button class="btn pieno" type="submit" id="c-ok">Conferma</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Modifica di un pre-ordine -->
+<dialog id="d-modifica" aria-labelledby="m-titolo">
+  <form id="f-modifica" novalidate>
+    <div class="dentro">
+      <h2 id="m-titolo">Modifica pre-ordine</h2>
+      <div class="due">
+        <div class="riga"><label class="et" for="m-nome">Nome</label><input type="text" id="m-nome" maxlength="80" required></div>
+        <div class="riga"><label class="et" for="m-cognome">Cognome</label><input type="text" id="m-cognome" maxlength="80" required></div>
+        <div class="riga"><label class="et" for="m-email">Email</label><input type="email" id="m-email" maxlength="120" required></div>
+        <div class="riga"><label class="et" for="m-tel">Telefono</label><input type="tel" id="m-tel" maxlength="40"></div>
+      </div>
+      <label class="et">Articoli</label>
+      <div class="righe-mod" id="m-righe"></div>
+      <button class="btn" type="button" id="m-aggiungi">Aggiungi articolo</button>
+      <div class="totale-mod"><span class="muto">Nuovo totale</span><span class="num" id="m-totale"></span></div>
+      <div class="riga"><label class="et" for="m-note">Note di chi ha ordinato</label><textarea id="m-note" maxlength="1000"></textarea></div>
+      <div class="riga"><label class="et" for="m-interne">Note interne (le vedete solo voi)</label><textarea id="m-interne" maxlength="2000"></textarea></div>
+      <p class="errore" id="m-errore" role="alert" hidden></p>
+    </div>
+    <div class="piede">
+      <button class="btn" type="button" id="m-annulla">Annulla</button>
+      <button class="btn pieno" type="submit">Rivedi e salva</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="messaggio" id="messaggio" role="status" hidden></div>
+
+<script src="gestione.js"></script>
+</body>
+</html>

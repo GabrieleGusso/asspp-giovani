@@ -23,6 +23,9 @@ const IBAN = "XXXXXXXXXXXXXX";
 const INTESTATARIO = "YYYYY";
 const CAUSALE = "ZZZZZ";
 
+// Pagina di gestione dei pre-ordini, linkata nelle email di avviso.
+const GESTIONALE = "https://asspp-giovani.vercel.app/gestione";
+
 // Colori dell'Associazione, gli stessi della pagina
 const ROSSO = "#8E1B23", ORO = "#9A7A32", INCHIOSTRO = "#1A2134", GRIGIO = "#5E6372",
   FILO = "#DCD8CE", CARTA = "#FBFAF8", FONDO = "#F2F0EA";
@@ -156,7 +159,10 @@ Note: ${p.note || "-"}
 
 ${righeTesto(p)}
 
-Tutti i pre-ordini sono nel progetto Supabase, Table Editor > preordini.`;
+Apri questo pre-ordine nel gestionale:
+${GESTIONALE}#${p.id}
+
+Tutti i pre-ordini: ${GESTIONALE}`;
   return {
     subject: `Nuovo pre-ordine: ${p.nome} ${p.cognome}, ${p.pezzi} ${p.pezzi === 1 ? "pezzo" : "pezzi"}, ${euro(p.totale)}`,
     text: testo,

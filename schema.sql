@@ -2,7 +2,7 @@
 -- Da eseguire una sola volta nel SQL Editor del progetto Supabase dell'Associazione.
 -- Crea la tabella, la protegge con RLS e permette a chiunque (ruolo anon) solo di
 -- inserire una riga. Nessuno puo leggere, modificare o cancellare dall'esterno:
--- i pre-ordini si leggono dalla dashboard, che non passa per RLS.
+-- i pre-ordini si leggono dalla pagina /gestione (vedi gestione.sql) o dalla dashboard.
 
 create table if not exists public.preordini (
   id          uuid primary key default gen_random_uuid(),

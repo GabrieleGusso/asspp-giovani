@@ -27,6 +27,14 @@ leggere, modificare o cancellare nulla.
 
 Niente account richiesto a chi compila, ne Claude ne Google.
 
+`gestione.html` (servita come `/gestione`) e la pagina riservata: accesso con
+Supabase Auth via fetch diretta, senza librerie, e permessi decisi da RLS in
+`gestione.sql` tramite la tabella `amministratori` e `is_admin()`. Ogni azione
+passa da una finestra di conferma. Il database ricalcola righe, pezzi e totale
+dal `listino` (trigger `preordini_prezzi`), sia sui nuovi pre-ordini sia sulle
+modifiche; lo storico delle modifiche fatte da utenti collegati e in
+`preordini_storico`. La cancellazione e permessa solo sui pre-ordini archiviati.
+
 ```
 index.html      la pagina: struttura e stile
 app.js          prodotti, taglie e logica, con SUPABASE_URL e SUPABASE_KEY in cima
@@ -36,6 +44,9 @@ email.sql       stato delle email sulla riga, limite di invii, segreto nel Vault
                 e coda pg_cron che chiama la funzione e ritenta con backoff
 supabase/functions/preordine-email/   Edge Function: conferma e avviso via Gmail
 schema.sql      tabella, RLS e due query comode; da eseguire una volta su Supabase
+gestione.sql    listino e prezzi ricalcolati, stati (pagato, ritirato, archiviato),
+                amministratori, policy RLS per la gestione, storico
+gestione.html   pagina riservata di gestione, con gestione.js
 stemma.svg      stemma dell'Associazione, usato anche come favicon
 anteprima.jpg   immagine di anteprima per la condivisione del link
 img/            le 13 foto degli articoli, 1000x750, sfondo comune
@@ -67,14 +78,18 @@ nell'URL, cosi il push funziona anche se in `gh` e attivo l'account di GUP.
   passi li fa Gabriele dalla dashboard.
 - IBAN, intestatario e causale in cima alla funzione sono segnaposto
   (XXXX, YYYY, ZZZZ): vanno compilati e la funzione ripubblicata.
-- I prezzi nelle righe arrivano dal browser e non sono ricontrollati sul
-  server: chi manomette la richiesta puo salvare prezzi falsi.
+- Gestione: da attivare a mano con il punto 7 di LEGGIMI.md (gestione.sql,
+  utente in Authentication, riga in `amministratori`, iscrizioni chiuse, URL
+  di redirect). La password dell'amministratore non va mai salvata nel
+  repository ne scritta nei moduli da Claude.
 - Cancellazione automatica dei pre-ordini dopo il periodo di conservazione.
 
 ## Modifiche
 
 Prezzi, descrizioni e articoli stanno nella lista `PRODOTTI` dentro
-`app.js`. Le taglie nell'elenco `TAGLIE` poco sopra. Le immagini in `img/`
+`app.js`. Le taglie nell'elenco `TAGLIE` poco sopra, ripetute in `gestione.js`
+e nel trigger di `gestione.sql`. Nomi e prezzi vanno aggiornati anche nel
+listino in cima a `gestione.sql`: e quello che vale. Le immagini in `img/`
 sono gia ritagliate su sfondo comune, con prodotti allineati per categoria:
 una foto nuova va trattata allo stesso modo prima di sostituirla.
 
