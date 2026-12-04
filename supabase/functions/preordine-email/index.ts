@@ -18,6 +18,17 @@ import nodemailer from "npm:nodemailer@6.9.16";
 
 const MITTENTE = "Associazione Ss. Pietro e Paolo";
 
+// Pagamento: DA COMPLETARE prima di aprire i pre-ordini, poi ripubblicare la funzione.
+const IBAN = "XXXXXXXXXXXXXX";
+const INTESTATARIO = "YYYYY";
+const CAUSALE = "ZZZZZ";
+
+// Colori dell'Associazione, gli stessi della pagina
+const ROSSO = "#8E1B23", ORO = "#9A7A32", INCHIOSTRO = "#1A2134", GRIGIO = "#5E6372",
+  FILO = "#DCD8CE", CARTA = "#FBFAF8", FONDO = "#F2F0EA";
+// Virgolette semplici: il font finisce dentro attributi style="..."
+const FONT = `'EB Garamond',Garamond,Georgia,'Times New Roman',serif`;
+
 type Riga = { nome: string; taglia: string; qta: number; prezzo: number; totale: number };
 type Preordine = {
   id: string; creato_il: string; nome: string; cognome: string; email: string;
@@ -53,14 +64,29 @@ function righeTesto(p: Preordine) {
   return r.join("\n");
 }
 
+// Stessa grandezza del testo in tutta l'email: 17px, anche nella tabella
+const CORPO = `font-family:${FONT};font-size:17px;line-height:1.55;color:${INCHIOSTRO}`;
+
 function righeHtml(p: Preordine) {
   const r = p.righe.map((x) => `<tr>
-      <td style="padding:6px 0">${esc(x.nome)}${x.taglia ? ` <span style="color:#5E6372">taglia ${esc(x.taglia)}</span>` : ""}</td>
-      <td style="padding:6px 12px;text-align:right">x${esc(x.qta)}</td>
-      <td style="padding:6px 0;text-align:right">${esc(euro(x.totale))}</td></tr>`).join("");
-  return `<table style="border-collapse:collapse;width:100%;max-width:520px;font-size:15px">${r}
-    <tr><td colspan="3" style="border-top:1px solid #DCD8CE;padding-top:8px;text-align:right">
-      <strong>${esc(p.pezzi)} ${p.pezzi === 1 ? "pezzo" : "pezzi"}, ${esc(euro(p.totale))}</strong></td></tr></table>`;
+      <td style="${CORPO};padding:9px 0;border-bottom:1px solid ${FILO}">${esc(x.nome)}${x.taglia ? `<br><span style="color:${GRIGIO}">Taglia ${esc(x.taglia)}</span>` : ""}</td>
+      <td style="${CORPO};padding:9px 14px;border-bottom:1px solid ${FILO};text-align:center;white-space:nowrap">${esc(x.qta)}</td>
+      <td style="${CORPO};padding:9px 0;border-bottom:1px solid ${FILO};text-align:right;white-space:nowrap">${esc(euro(x.totale))}</td></tr>`).join("");
+  return `<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse;margin:6px 0 22px">
+    <tr><td style="${CORPO};color:${GRIGIO};padding-bottom:6px;border-bottom:1px solid ${INCHIOSTRO}">Articolo</td>
+        <td style="${CORPO};color:${GRIGIO};padding:0 14px 6px;border-bottom:1px solid ${INCHIOSTRO};text-align:center">Quantità</td>
+        <td style="${CORPO};color:${GRIGIO};padding-bottom:6px;border-bottom:1px solid ${INCHIOSTRO};text-align:right">Importo</td></tr>
+    ${r}
+    <tr><td colspan="2" style="${CORPO};padding-top:12px"><strong>Totale</strong>, ${esc(p.pezzi)} ${p.pezzi === 1 ? "pezzo" : "pezzi"}</td>
+        <td style="${CORPO};padding-top:12px;text-align:right;white-space:nowrap;color:${ROSSO}"><strong>${esc(euro(p.totale))}</strong></td></tr></table>`;
+}
+
+// Riquadro evidenziato, con filetto rosso a sinistra
+function riquadro(titolo: string, corpo: string) {
+  return `<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse;margin:0 0 16px">
+    <tr><td style="${CORPO};background:${FONDO};border-left:3px solid ${ROSSO};padding:14px 18px">
+      <div style="font-family:${FONT};font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:${ORO};margin-bottom:4px">${titolo}</div>
+      ${corpo}</td></tr></table>`;
 }
 
 const PIEDE = "Ricevi questa email perché è stato inviato un pre-ordine con il tuo indirizzo " +
@@ -68,29 +94,54 @@ const PIEDE = "Ricevi questa email perché è stato inviato un pre-ordine con il
   "questa email e cancelleremo i dati.";
 
 function conferma(p: Preordine) {
-  const testo = `Ciao ${p.nome},
+  const testo = `Gentile ${p.nome},
 
 abbiamo ricevuto il tuo pre-ordine. Ecco il riepilogo:
 
 ${righeTesto(p)}
 
-Il pre-ordine non è un acquisto, ma impegna al pagamento. Gli articoli sono garantiti a chi li pre-ordina e si ritirano in Sede da febbraio. Ti ricontatteremo per il pagamento e il ritiro.
+PAGAMENTO
+Il pagamento avviene solo tramite bonifico sull'IBAN dedicato ${IBAN}, intestato a ${INTESTATARIO}, con causale ${CAUSALE}.
 
-Se hai notato un errore, rispondi a questa email.
+RITIRO
+Gli articoli si ritirano in Sede la domenica mattina, nel mese di febbraio. Seguiranno indicazioni più dettagliate.
 
+Il pre-ordine non è un acquisto, ma impegna al pagamento: gli articoli sono garantiti a chi li ha pre-ordinati. I proventi sono destinati alle attività caritative dell'Associazione e alle iniziative del Gruppo Giovani.
+
+Se hai notato un errore nel riepilogo, rispondi a questa email.
+
+Il Gruppo Giovani
 ${MITTENTE}
 
 --
 ${PIEDE}`;
-  const html = `<div style="font-family:Georgia,serif;color:#1A2134;line-height:1.5;max-width:560px">
-  <p>Ciao ${esc(p.nome)},</p>
-  <p>abbiamo ricevuto il tuo pre-ordine. Ecco il riepilogo:</p>
+
+  const html = `<!doctype html><html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="margin:0;padding:0;background:${FONDO}">
+<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background:${FONDO}"><tr><td align="center" style="padding:28px 12px">
+<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:600px;background:${CARTA};border:1px solid ${FILO};border-collapse:collapse">
+<tr><td style="padding:30px 32px 8px;text-align:center;border-bottom:1px solid ${FILO}">
+  <div style="font-family:${FONT};font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:${ORO}">Fide constamus avita</div>
+  <div style="font-family:${FONT};font-size:24px;color:${INCHIOSTRO};margin:6px 0 18px">${esc(MITTENTE)}</div>
+</td></tr>
+<tr><td style="${CORPO};padding:26px 32px 30px">
+  <p style="margin:0 0 14px;color:${ROSSO}"><strong>Gentile ${esc(p.nome)},</strong></p>
+  <p style="margin:0 0 18px">abbiamo ricevuto il tuo <strong>pre-ordine</strong>. Ecco il riepilogo:</p>
   ${righeHtml(p)}
-  <p>Il pre-ordine non è un acquisto, ma impegna al pagamento. Gli articoli sono garantiti a chi li pre-ordina e si ritirano in Sede da febbraio. Ti ricontatteremo per il pagamento e il ritiro.</p>
-  <p>Se hai notato un errore, rispondi a questa email.</p>
-  <p>${esc(MITTENTE)}</p>
-  <p style="font-size:12px;color:#5E6372;border-top:1px solid #DCD8CE;padding-top:10px">${esc(PIEDE)}</p>
-</div>`;
+  ${riquadro("Pagamento", `Il pagamento avviene <strong>solo tramite bonifico</strong> sull'IBAN dedicato
+      <strong style="white-space:nowrap">${esc(IBAN)}</strong>, intestato a <strong>${esc(INTESTATARIO)}</strong>,
+      con causale <strong>${esc(CAUSALE)}</strong>.`)}
+  ${riquadro("Ritiro", `Gli articoli si ritirano <strong>in Sede la domenica mattina, nel mese di febbraio</strong>.
+      Seguiranno indicazioni più dettagliate.`)}
+  <p style="margin:22px 0 14px">Il pre-ordine non è un acquisto, ma <strong>impegna al pagamento</strong>: gli articoli
+    sono garantiti a chi li ha pre-ordinati. I proventi sono destinati alle <strong>attività caritative
+    dell'Associazione</strong> e alle <strong>iniziative del Gruppo Giovani</strong>.</p>
+  <p style="margin:0 0 22px">Se hai notato un errore nel riepilogo, rispondi a questa email.</p>
+  <p style="margin:0">Il Gruppo Giovani<br><span style="color:${GRIGIO}">${esc(MITTENTE)}</span></p>
+</td></tr>
+<tr><td style="font-family:${FONT};font-size:13px;line-height:1.5;color:${GRIGIO};padding:16px 32px 22px;border-top:1px solid ${FILO}">${esc(PIEDE)}</td></tr>
+</table></td></tr></table></body></html>`;
   return { subject: `Il tuo pre-ordine, ${MITTENTE}`, text: testo, html };
 }
 

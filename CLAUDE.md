@@ -65,6 +65,8 @@ nell'URL, cosi il push funziona anche se in `gh` e attivo l'account di GUP.
   con l'estensione http (sincrona) e a registrare l'esito.
   Il connettore Supabase di Claude vede solo l'account di GUP, quindi questi
   passi li fa Gabriele dalla dashboard.
+- IBAN, intestatario e causale in cima alla funzione sono segnaposto
+  (XXXX, YYYY, ZZZZ): vanno compilati e la funzione ripubblicata.
 - I prezzi nelle righe arrivano dal browser e non sono ricontrollati sul
   server: chi manomette la richiesta puo salvare prezzi falsi.
 - Cancellazione automatica dei pre-ordini dopo il periodo di conservazione.
