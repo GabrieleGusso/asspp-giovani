@@ -1,8 +1,9 @@
 // Edge Function "preordine-email" del progetto Supabase dell'Associazione.
 //
-// La chiama il database (trigger in email.sql) a ogni nuovo pre-ordine, con la
-// riga appena inserita. Manda due email dalla casella Gmail dell'Associazione:
-// la conferma a chi ha ordinato e l'avviso all'Associazione.
+// La chiama il database (coda in email.sql), una volta al minuto per ogni
+// pre-ordine con email ancora da mandare. Il database dice quali delle due email
+// spedire (la conferma a chi ha ordinato, l'avviso all'Associazione) e registra
+// l'esito che questa funzione restituisce: cosi riprova da solo se qualcosa va storto.
 //
 // Secret da impostare in Supabase, Edge Functions > Secrets:
 //   GMAIL_USER          la casella Gmail che spedisce, es. preordini.sspp@gmail.com
@@ -16,9 +17,6 @@
 import nodemailer from "npm:nodemailer@6.9.16";
 
 const MITTENTE = "Associazione Ss. Pietro e Paolo";
-// Oltre questo numero di pre-ordini dalla stessa email nelle ultime 24 ore la
-// conferma non parte: evita che il modulo venga usato per tempestare qualcuno.
-const MAX_CONFERME_GIORNO = 3;
 
 type Riga = { nome: string; taglia: string; qta: number; prezzo: number; totale: number };
 type Preordine = {
@@ -96,9 +94,8 @@ ${PIEDE}`;
   return { subject: `Il tuo pre-ordine, ${MITTENTE}`, text: testo, html };
 }
 
-function avviso(p: Preordine, recenti: number, confermaInviata: boolean) {
-  const nota = confermaInviata ? "" :
-    `ATTENZIONE: ${recenti} pre-ordini da questa email nelle ultime 24 ore. La conferma non è stata inviata.\n\n`;
+function avviso(p: Preordine, nota: string) {
+  nota = nota ? `ATTENZIONE: ${nota}\n\n` : "";
   const testo = `${nota}Nuovo pre-ordine il ${new Date(p.creato_il).toLocaleString("it-IT", { timeZone: "Europe/Rome" })}
 
 ${p.nome} ${p.cognome}
@@ -121,11 +118,12 @@ Deno.serve(async (req) => {
     return new Response("Non autorizzato", { status: 401 });
   }
 
-  let p: Preordine, recenti: number;
+  // { preordine, conferma: bool, avviso: bool, nota: testo da mettere in cima all'avviso }
+  let p: Preordine, vuole: { conferma: boolean; avviso: boolean; nota: string };
   try {
     const corpo = await req.json();
     p = corpo.preordine;
-    recenti = Number(corpo.recenti) || 1;
+    vuole = { conferma: !!corpo.conferma, avviso: !!corpo.avviso, nota: String(corpo.nota ?? "") };
     if (!p?.email || !Array.isArray(p.righe)) throw new Error();
   } catch {
     return new Response("Richiesta non valida", { status: 400 });
@@ -141,26 +139,30 @@ Deno.serve(async (req) => {
   const da = `"${MITTENTE}" <${gmail}>`;
   const avvisi = env("MAIL_AVVISI").split(",").map((s) => s.trim()).filter(Boolean);
 
-  const esito: Record<string, string> = {};
-  const inviaConferma = recenti <= MAX_CONFERME_GIORNO;
-  if (inviaConferma) {
+  // Per ogni email: "inviata", oppure il messaggio d'errore. Assente se non richiesta.
+  const esito: { conferma?: string; avviso?: string } = {};
+  if (vuole.conferma) {
     try {
       await posta.sendMail({ from: da, to: p.email, replyTo: avvisi[0] ?? gmail, ...conferma(p) });
       esito.conferma = "inviata";
     } catch (e) {
-      esito.conferma = `errore: ${(e as Error).message}`;
+      esito.conferma = (e as Error).message || "errore sconosciuto";
     }
-  } else {
-    esito.conferma = "saltata, troppi invii dalla stessa email";
   }
-  try {
-    await posta.sendMail({ from: da, to: avvisi, replyTo: p.email, ...avviso(p, recenti, inviaConferma) });
-    esito.avviso = "inviato";
-  } catch (e) {
-    esito.avviso = `errore: ${(e as Error).message}`;
+  if (vuole.avviso) {
+    let nota = vuole.nota;
+    if (esito.conferma && esito.conferma !== "inviata") {
+      nota = [nota, `la conferma a ${p.email} non è partita (${esito.conferma}); il sistema riprova da solo.`]
+        .filter(Boolean).join(" ");
+    }
+    try {
+      await posta.sendMail({ from: da, to: avvisi, replyTo: p.email, ...avviso(p, nota) });
+      esito.avviso = "inviata";
+    } catch (e) {
+      esito.avviso = (e as Error).message || "errore sconosciuto";
+    }
   }
 
   console.log(JSON.stringify({ preordine: p.id, ...esito }));   // niente dati personali nei log
-  const ok = !esito.avviso.startsWith("errore") && !esito.conferma.startsWith("errore");
-  return Response.json(esito, { status: ok ? 200 : 502 });
+  return Response.json(esito);
 });

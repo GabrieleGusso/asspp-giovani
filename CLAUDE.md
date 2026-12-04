@@ -32,7 +32,8 @@ index.html      la pagina: struttura e stile
 app.js          prodotti, taglie e logica, con SUPABASE_URL e SUPABASE_KEY in cima
 vercel.json     header di sicurezza, tra cui la Content-Security-Policy
 fonts/          EB Garamond e Inter, ospitati qui, con le licenze OFL
-email.sql       limite di invii, segreto nel Vault e trigger che chiama la funzione
+email.sql       stato delle email sulla riga, limite di invii, segreto nel Vault
+                e coda pg_cron che chiama la funzione e ritenta con backoff
 supabase/functions/preordine-email/   Edge Function: conferma e avviso via Gmail
 schema.sql      tabella, RLS e due query comode; da eseguire una volta su Supabase
 stemma.svg      stemma dell'Associazione, usato anche come favicon
@@ -60,6 +61,8 @@ nell'URL, cosi il push funziona anche se in `gh` e attivo l'account di GUP.
 - Email: codice pronto (Gmail con password per le app, niente dominio). Da
   attivare a mano seguendo il punto 6 di LEGGIMI.md: casella Gmail, deploy
   della funzione con Verify JWT disattivato, `email.sql`, quattro secret.
+  La funzione non scrive mai nel database: e la coda in `email.sql` a chiamarla
+  con l'estensione http (sincrona) e a registrare l'esito.
   Il connettore Supabase di Claude vede solo l'account di GUP, quindi questi
   passi li fa Gabriele dalla dashboard.
 - I prezzi nelle righe arrivano dal browser e non sono ricontrollati sul

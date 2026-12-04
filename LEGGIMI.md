@@ -77,8 +77,11 @@ Per esportare: nel Table Editor, menu della tabella, **Download as CSV**.
 
 A ogni pre-ordine partono due email dalla casella Gmail dell'Associazione: la
 conferma a chi ha ordinato, con il riepilogo, e l'avviso a voi. Le manda la Edge
-Function in `supabase/functions/preordine-email/`, chiamata dal database.
-Si prepara una volta sola, in quest'ordine.
+Function in `supabase/functions/preordine-email/`. Chi ordina non aspetta nulla:
+una volta al minuto il database prende i pre-ordini con email ancora da mandare,
+chiama la funzione e segna sulla riga com'è andata. Se un invio fallisce, riprova
+da solo dopo 5 minuti, poi 15, 45, oltre due ore e infine ogni 6 ore, per circa
+quattro giorni. Si prepara una volta sola, in quest'ordine.
 
 **a. La casella Gmail.** Crea l'account, attiva la verifica in due passaggi e poi,
 da Account Google → Sicurezza → **Password per le app**, genera una password per
@@ -109,10 +112,12 @@ MAIL_AVVISI         dove volete gli avvisi; più indirizzi separati da virgola
 WEBHOOK_SECRET      il valore copiato al punto c
 ```
 
-**e. La prova.** Fai un pre-ordine dalla pagina con la tua email: devono
-arrivare la conferma a te e l'avviso a MAIL_AVVISI. Se non arriva niente, in
-Edge Functions → preordine-email → **Logs** trovi l'errore. Poi cancella la
-riga di prova dal Table Editor.
+**e. La prova.** Fai un pre-ordine dalla pagina con la tua email: entro un
+paio di minuti devono arrivare la conferma a te e l'avviso a MAIL_AVVISI. Se
+non arriva niente, nel Table Editor la riga ha la colonna `email_errore`
+compilata: lì c'è il motivo. In fondo a `email.sql` trovi le interrogazioni per
+vedere le email in sospeso e per far ripartire subito i tentativi dopo aver
+corretto un errore. Alla fine cancella la riga di prova.
 
 Il database rifiuta anche gli invii a raffica: più di 5 pre-ordini in un'ora
 dalla stessa email, o più di 60 in dieci minuti in tutto. Oltre 3 pre-ordini
