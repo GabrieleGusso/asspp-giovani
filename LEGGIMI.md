@@ -138,7 +138,9 @@ fornitore. Per ogni pre-ordine può segnare pagato e ritirato (con la data),
 modificarlo (dati, articoli, taglie, quantità, note interne), rimandare l'email
 di conferma, archiviarlo e, solo dall'archivio, eliminarlo per sempre. Ogni
 azione chiede conferma prima di cambiare qualcosa, e le modifiche restano nello
-**Storico** del pre-ordine. Il pulsante **Scarica CSV** esporta l'elenco che hai
+**Storico** del pre-ordine. In **Catalogo** sceglie quali articoli compaiono
+nella pagina dei pre-ordini: uno nascosto sparisce subito dalla pagina e non si
+può più ordinare. Il pulsante **Scarica CSV** esporta l'elenco che hai
 davanti, pronto per Excel.
 
 Si prepara una volta sola:
@@ -170,11 +172,12 @@ come Site URL `https://asspp-giovani.vercel.app` e aggiungi
 
 ## Modifiche successive
 
-Prezzi, descrizioni e articoli stanno nella lista `PRODOTTI` dentro
-`app.js`, in chiaro. Le taglie disponibili sono nell'elenco `TAGLIE` poco
-sopra. **Nomi e prezzi vanno cambiati anche nel listino in cima a
-`gestione.sql`**, che poi va rieseguito: è il database a calcolare gli importi
-di ogni pre-ordine, così nessuno può salvare prezzi diversi da quelli veri. Se
-i due elenchi non coincidono vale il prezzo del database. Per togliere un
-articolo, oltre a cancellarlo da `app.js`, in SQL Editor:
-`update public.listino set attivo = false where id = '...';`
+Descrizioni e foto degli articoli stanno nella lista `PRODOTTI` dentro
+`app.js`; le taglie nell'elenco `TAGLIE` poco sopra. **Prezzi e articoli
+visibili li decide il listino del database**: cosa mostrare si sceglie dal
+gestionale, in Catalogo; per cambiare un prezzo si modifica il listino in cima a
+`gestione.sql` e lo si riesegue. Tieni allineati anche i prezzi in `app.js`:
+servono solo se il database non risponde, e in quel caso la pagina mostra tutti
+gli articoli della lista (ma il database rifiuta comunque quelli nascosti).
+Per un articolo nuovo servono la riga in `PRODOTTI`, la foto in `img/` e la
+riga nel listino.

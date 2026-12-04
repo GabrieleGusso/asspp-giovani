@@ -95,6 +95,12 @@ main .wrap{padding-block:34px 10px}
           width:100%; max-width:640px; max-height:92vh; overflow-y:auto; box-shadow:var(--ombra);
           padding-bottom:max(18px, env(safe-area-inset-bottom,0px))}
 @media (min-width:720px){ .pannello{border-radius:var(--raggio)} }
+/* Su schermi larghi foto a sinistra e scelte a destra: tutto in vista senza scorrere */
+@media (min-width:860px){
+  .pannello{max-width:940px; display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); align-items:stretch; overflow:hidden; padding-bottom:0}
+  .pannello img{height:100%; aspect-ratio:auto; min-height:100%; border-right:1px solid var(--filo)}
+  .pannello .dentro{padding:26px 26px 8px; overflow-y:auto; max-height:92vh}
+}
 .pannello img{display:block; width:100%; height:auto; aspect-ratio:4/3; object-fit:cover}
 .pannello .dentro{padding:18px max(18px, env(safe-area-inset-left,0px)) 4px max(18px, env(safe-area-inset-right,0px))}
 .pannello h2{font-family:var(--display); font-weight:500; font-size:27px; margin:0 0 4px; line-height:1.15}
@@ -141,10 +147,11 @@ main .wrap{padding-block:34px 10px}
 .modulo h2{font-family:var(--display); font-weight:500; font-size:28px; margin:0 0 6px}
 .modulo p.intro{color:var(--inchiostro-2); margin:0 0 22px; max-width:60ch}
 .lista{list-style:none; margin:0 0 22px; padding:0; border-top:1px solid var(--filo)}
-.lista li{display:flex; align-items:baseline; justify-content:space-between; gap:12px;
+.lista li{display:grid; grid-template-columns:minmax(0,1fr) 3.5em 5.5em 4.5em; align-items:baseline; gap:12px;
           padding:10px 0; border-bottom:1px solid var(--filo); font-size:14px}
-.lista .q{color:var(--inchiostro-2); font-variant-numeric:tabular-nums; white-space:nowrap}
-.lista .v{font-variant-numeric:tabular-nums; white-space:nowrap}
+.lista .q{color:var(--inchiostro-2); font-variant-numeric:tabular-nums; white-space:nowrap; text-align:right}
+.lista .v{font-variant-numeric:tabular-nums; white-space:nowrap; text-align:right}
+.lista .tolgo{justify-self:end}
 .lista .tolgo{border:0; background:transparent; color:var(--inchiostro-2); cursor:pointer; font:inherit;
               font-size:13px; text-decoration:underline; padding:0}
 .campi{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px; margin-bottom:18px}

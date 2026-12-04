@@ -134,6 +134,35 @@
     var ga = document.getElementById("g-abbigliamento");
     var gc = document.getElementById("g-accessori");
     PRODOTTI.forEach(function(p){ (p.gruppo === "abbigliamento" ? ga : gc).appendChild(scheda(p)); });
+    // Una sezione senza articoli sparisce, titolo compreso.
+    [ga, gc].forEach(function(g){
+      g.hidden = !g.children.length;
+      if (g.previousElementSibling) g.previousElementSibling.hidden = g.hidden;
+    });
+  }
+
+  // Cosa mostrare e a che prezzo lo decide il listino sul database, che si
+  // cambia dalla pagina di gestione. Se il database non risponde in pochi
+  // secondi, la pagina usa la lista qui sopra.
+  function leggiListino(){
+    if (!configurato) return Promise.resolve(null);
+    var timer, scaduto = new Promise(function(_, no){ timer = setTimeout(function(){ no(new Error("tempo scaduto")); }, 4000); });
+    var richiesta = fetch(SUPABASE_URL.replace(/\/$/, "") + "/rest/v1/listino?select=id,prezzo,attivo", {
+      headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY }
+    }).then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
+    return Promise.race([richiesta, scaduto])
+      .then(function(l){ clearTimeout(timer); return Array.isArray(l) && l.length ? l : null; })
+      .catch(function(){ clearTimeout(timer); return null; });
+  }
+
+  function applicaListino(l){
+    if (!l) return;
+    var dati = {};
+    l.forEach(function(x){ dati[x.id] = x; });
+    PRODOTTI = PRODOTTI.filter(function(p){ return dati[p.id] && dati[p.id].attivo; });
+    PRODOTTI.forEach(function(p){ p.prezzo = Number(dati[p.id].prezzo); });
+    IDX = {};
+    PRODOTTI.forEach(function(p){ IDX[p.id] = p; });
   }
 
   function aggiornaPallini(){
@@ -298,10 +327,15 @@
     document.getElementById("form").hidden = vuoto || inviato;
   }
 
-  costruisciGriglia();
-  leggiBozza();
-  disegna();
   document.getElementById("non-configurato").hidden = configurato;
+  leggiListino().then(function(l){
+    applicaListino(l);
+    costruisciGriglia();
+    leggiBozza();
+    // Dal carrello salvato tolgo gli articoli che non sono piu in vendita.
+    Object.keys(carrello).forEach(function(k){ if (!IDX[carrello[k].id]) delete carrello[k]; });
+    disegna();
+  });
 
   document.getElementById("b-vai").addEventListener("click", function(){
     document.getElementById("modulo").scrollIntoView({ behavior:"smooth", block:"start" });

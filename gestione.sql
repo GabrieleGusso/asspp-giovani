@@ -10,9 +10,13 @@
 --   4. lo storico delle modifiche fatte dalla pagina di gestione.
 
 -- --------------------------------------------------------------------------
--- 1. Listino. Deve restare uguale alla lista PRODOTTI in app.js: se cambi un
---    prezzo o aggiungi un articolo, fallo in tutti e due i posti e riesegui
---    questo file. Se i due non coincidono, vale il prezzo scritto qui.
+-- 1. Listino. I prezzi che contano sono questi: la pagina pubblica li legge
+--    da qui, e il database ricalcola con questi ogni pre-ordine. La lista
+--    PRODOTTI in app.js tiene descrizioni e foto, e i prezzi di riserva se il
+--    listino non risponde: tienila allineata.
+--    "attivo" dice se l'articolo compare sulla pagina: si cambia dalla
+--    pagina di gestione, in Catalogo. Rieseguire questo file aggiorna nomi e
+--    prezzi ma non tocca la scelta di cosa mostrare.
 -- --------------------------------------------------------------------------
 create table if not exists public.listino (
   id      text primary key,
@@ -23,23 +27,23 @@ create table if not exists public.listino (
   attivo  boolean       not null default true
 );
 
-insert into public.listino (id, nome, prezzo, taglie, ordine) values
-  ('polo',                   'Polo bianca',             30, true,   1),
-  ('t_shirt',                'T-shirt nera',            20, true,   2),
-  ('felpa_con_cappuccio',    'Felpa con cappuccio',     45, true,   3),
-  ('felpa_con_mezza_zip',    'Felpa con mezza zip',     35, true,   4),
-  ('cravatta',               'Cravatta blu',            20, false,  5),
-  ('sciarpa_in_maglia_nera', 'Sciarpa nera',            20, false,  6),
-  ('cappellino',             'Cappellino bianco',       10, false,  7),
-  ('zaino',                  'Zaino nero',              25, false,  8),
-  ('zaino_antifurto',        'Zaino antifurto',         45, false,  9),
-  ('bottiglia_termica',      'Bottiglia termica rossa', 25, false, 10),
-  ('tazza',                  'Tazza in ceramica',       10, false, 11),
-  ('penna_in_alluminio',     'Penna in alluminio',       2, false, 12),
-  ('ombrello',               'Ombrello nero',           20, false, 13)
+insert into public.listino (id, nome, prezzo, taglie, ordine, attivo) values
+  ('polo',                   'Polo bianca',             30, true,   1, true),
+  ('t_shirt',                'T-shirt nera',            20, true,   2, true),
+  ('felpa_con_cappuccio',    'Felpa con cappuccio',     45, true,   3, false),
+  ('felpa_con_mezza_zip',    'Felpa con mezza zip',     35, true,   4, false),
+  ('cravatta',               'Cravatta blu',            20, false,  5, true),
+  ('sciarpa_in_maglia_nera', 'Sciarpa nera',            20, false,  6, false),
+  ('cappellino',             'Cappellino bianco',       10, false,  7, true),
+  ('zaino',                  'Zaino nero',              25, false,  8, true),
+  ('zaino_antifurto',        'Zaino antifurto',         45, false,  9, false),
+  ('bottiglia_termica',      'Bottiglia termica rossa', 25, false, 10, true),
+  ('tazza',                  'Tazza in ceramica',       10, false, 11, true),
+  ('penna_in_alluminio',     'Penna in alluminio',       2, false, 12, true),
+  ('ombrello',               'Ombrello nero',           20, false, 13, true)
 on conflict (id) do update set
   nome = excluded.nome, prezzo = excluded.prezzo, taglie = excluded.taglie,
-  ordine = excluded.ordine, attivo = true;
+  ordine = excluded.ordine;
 
 alter table public.listino enable row level security;
 revoke all on table public.listino from anon, authenticated;
@@ -71,8 +75,8 @@ begin
     if not found then
       raise exception 'articolo sconosciuto: %', coalesce(r->>'id', '?');
     end if;
-    -- Un articolo tolto dal listino non si puo piu ordinare, ma i pre-ordini
-    -- gia fatti si possono ancora modificare.
+    -- Un articolo nascosto dalla pagina non si puo piu ordinare, ma i
+    -- pre-ordini gia fatti si possono ancora modificare.
     if not art.attivo and tg_op = 'INSERT' then
       raise exception 'articolo non piu disponibile: %', art.nome;
     end if;
@@ -154,12 +158,21 @@ $$;
 revoke all on function public.is_admin() from public, anon;
 grant execute on function public.is_admin() to authenticated;
 
--- Gli amministratori leggono il listino, per poter modificare le righe.
-grant select on table public.listino to authenticated;
+-- Il listino e pubblico: la pagina lo legge per sapere cosa mostrare e a che
+-- prezzo. Solo gli amministratori possono scegliere cosa mostrare.
+grant select on table public.listino to anon, authenticated;
 drop policy if exists "amministratori leggono il listino" on public.listino;
-create policy "amministratori leggono il listino"
-  on public.listino for select to authenticated
-  using ((select public.is_admin()));
+drop policy if exists "tutti leggono il listino" on public.listino;
+create policy "tutti leggono il listino"
+  on public.listino for select to anon, authenticated
+  using (true);
+
+grant update (attivo) on table public.listino to authenticated;
+drop policy if exists "amministratori scelgono cosa mostrare" on public.listino;
+create policy "amministratori scelgono cosa mostrare"
+  on public.listino for update to authenticated
+  using ((select public.is_admin()))
+  with check ((select public.is_admin()));
 
 -- Lettura, modifica e cancellazione dei pre-ordini.
 grant select on table public.preordini to authenticated;

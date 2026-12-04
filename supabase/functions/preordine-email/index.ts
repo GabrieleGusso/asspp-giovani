@@ -113,7 +113,6 @@ Il pre-ordine non è un acquisto, ma impegna al pagamento: gli articoli sono gar
 
 Se hai notato un errore nel riepilogo, rispondi a questa email.
 
-Il Gruppo Giovani
 ${MITTENTE}
 
 --
@@ -141,7 +140,7 @@ ${PIEDE}`;
     sono garantiti a chi li ha pre-ordinati. I proventi sono destinati alle <strong>attività caritative
     dell'Associazione</strong> e alle <strong>iniziative del Gruppo Giovani</strong>.</p>
   <p style="margin:0 0 22px">Se hai notato un errore nel riepilogo, rispondi a questa email.</p>
-  <p style="margin:0">Il Gruppo Giovani<br><span style="color:${GRIGIO}">${esc(MITTENTE)}</span></p>
+  <p style="margin:0">${esc(MITTENTE)}</p>
 </td></tr>
 <tr><td style="font-family:${FONT};font-size:13px;line-height:1.5;color:${GRIGIO};padding:16px 32px 22px;border-top:1px solid ${FILO}">${esc(PIEDE)}</td></tr>
 </table></td></tr></table></body></html>`;

@@ -233,11 +233,12 @@
     { id:"completati",  nome:"Completati" },
     { id:"tutti",       nome:"Tutti" },
     { id:"archiviati",  nome:"Archiviati" },
-    { id:"articoli",    nome:"Per articolo" }
+    { id:"articoli",    nome:"Per articolo" },
+    { id:"catalogo",    nome:"Catalogo" }
   ];
 
   function inVista(o, v){
-    if (v === "tutti" || v === "articoli") return !o.archiviato_il;
+    if (v === "tutti" || v === "articoli" || v === "catalogo") return !o.archiviato_il;
     return categoria(o) === v;
   }
   function corrisponde(o){
@@ -254,9 +255,11 @@
     disegnaLinguette();
     var box = $("g-elenco");
     box.textContent = "";
-    $("g-csv").hidden = vista === "articoli";
-    $("g-cerca").hidden = vista === "articoli";
+    var tabella = vista === "articoli" || vista === "catalogo";
+    $("g-csv").hidden = tabella;
+    $("g-cerca").hidden = tabella;
     if (vista === "articoli"){ box.appendChild(tabellaArticoli()); return; }
+    if (vista === "catalogo"){ box.appendChild(catalogo()); return; }
     var lista = visibili();
     if (!lista.length){
       box.appendChild(el("div", "vuoto", cerca ? "Nessun pre-ordine corrisponde alla ricerca." : "Nessun pre-ordine qui."));
@@ -294,7 +297,7 @@
       var b = el("button", "linguetta", v.nome);
       b.type = "button";
       b.setAttribute("aria-pressed", v.id === vista ? "true" : "false");
-      if (v.id !== "articoli"){
+      if (v.id !== "articoli" && v.id !== "catalogo"){
         var n = ordini.filter(function(o){ return inVista(o, v.id); }).length;
         b.appendChild(el("span", "n", String(n)));
       }
@@ -327,7 +330,7 @@
     else if (o.pagato_il) st.appendChild(stato("Da ritirare", "attesa"));
     if (o.archiviato_il) st.appendChild(stato("Archiviato il " + data(o.archiviato_il)));
     if (o.conferma_stato === "inviata") st.appendChild(stato("Conferma inviata"));
-    else if (o.conferma_stato === "saltata") st.appendChild(stato("Conferma non inviata (troppi invii)", "ko"));
+    else if (o.conferma_stato === "saltata") st.appendChild(stato("Conferma non inviata: forse un doppione", "ko"));
     else if (o.email_errore) st.appendChild(stato("Conferma non partita: " + o.email_errore.slice(0, 80), "ko"));
     else st.appendChild(stato("Conferma in invio"));
     if (o.modificato_il) st.appendChild(stato("Modificato il " + data(o.modificato_il)));
@@ -412,6 +415,52 @@
     rf.appendChild(el("td", "n", String(tot.ritirati))); rf.appendChild(el("td", "n", euro(tot.valore)));
     tf.appendChild(rf); t.appendChild(tf);
     return t;
+  }
+
+  // Quali articoli compaiono sulla pagina pubblica.
+  function catalogo(){
+    var pezzi = {};
+    ordini.filter(function(o){ return !o.archiviato_il; }).forEach(function(o){
+      (o.righe || []).forEach(function(r){ pezzi[r.id] = (pezzi[r.id] || 0) + r.qta; });
+    });
+    var box = el("div");
+    box.appendChild(el("p", "muto", "Scegli quali articoli compaiono nella pagina dei pre-ordini. Un articolo nascosto non si può più ordinare, ma i pre-ordini già fatti restano e si possono modificare."));
+    var t = el("table", "tabella");
+    var tr = el("tr");
+    [["Articolo"],["Prezzo","n"],["Pezzi pre-ordinati","n"],["Sulla pagina"]].forEach(function(c){ tr.appendChild(el("th", c[1], c[0])); });
+    var th = el("thead"); th.appendChild(tr); t.appendChild(th);
+    var tb = el("tbody");
+    listino.forEach(function(p){
+      var r = el("tr");
+      r.appendChild(el("td", null, p.nome));
+      r.appendChild(el("td", "n", euro(p.prezzo)));
+      r.appendChild(el("td", "n", String(pezzi[p.id] || 0)));
+      var td = el("td"), lab = el("label", "spunta"), cb = el("input");
+      cb.type = "checkbox"; cb.checked = !!p.attivo;
+      lab.appendChild(cb); lab.appendChild(el("span", null, p.attivo ? "Visibile" : "Nascosto"));
+      cb.addEventListener("change", function(){
+        var mostra = cb.checked;
+        cb.checked = !mostra;   // cambia davvero solo dopo la conferma
+        chiedi({ titolo: mostra ? "Mostrare «" + p.nome + "»?" : "Nascondere «" + p.nome + "»?",
+                 testo: mostra ? "Compare di nuovo nella pagina dei pre-ordini e si può ordinare."
+                               : "Sparisce dalla pagina dei pre-ordini e non si può più ordinare. I " + (pezzi[p.id] || 0) + " pezzi già pre-ordinati restano.",
+                 bottone: mostra ? "Mostra" : "Nascondi" })
+          .then(function(ok){
+            if (!ok) return;
+            api("listino?id=eq." + encodeURIComponent(p.id), { method:"PATCH", body:{ attivo:mostra }, prefer:"return=representation" })
+              .then(function(res){
+                if (!res || !res.length) throw new Error("modifica non permessa");
+                p.attivo = res[0].attivo; disegna();
+                messaggio(p.attivo ? "Ora è visibile sulla pagina." : "Ora è nascosto dalla pagina.");
+              })
+              .catch(function(e){ messaggio("Non salvato: " + e.message, true); });
+          });
+      });
+      td.appendChild(lab); r.appendChild(td);
+      tb.appendChild(r);
+    });
+    t.appendChild(tb); box.appendChild(t);
+    return box;
   }
 
   $("g-cerca").addEventListener("input", function(){ cerca = this.value.trim().toLowerCase(); disegna(); });
@@ -573,8 +622,7 @@
     var riga = el("div", "riga-mod");
     var sel = el("select"); sel.setAttribute("aria-label", "Articolo");
     listino.forEach(function(p){
-      if (!p.attivo && p.id !== r.id) return;
-      var op = el("option", null, p.nome + " · " + euro(p.prezzo)); op.value = p.id; sel.appendChild(op);
+      var op = el("option", null, p.nome + " · " + euro(p.prezzo) + (p.attivo ? "" : " (nascosto)")); op.value = p.id; sel.appendChild(op);
     });
     sel.value = r.id;
     var tg = el("select"); tg.setAttribute("aria-label", "Taglia");

@@ -86,10 +86,13 @@ nell'URL, cosi il push funziona anche se in `gh` e attivo l'account di GUP.
 
 ## Modifiche
 
-Prezzi, descrizioni e articoli stanno nella lista `PRODOTTI` dentro
-`app.js`. Le taglie nell'elenco `TAGLIE` poco sopra, ripetute in `gestione.js`
-e nel trigger di `gestione.sql`. Nomi e prezzi vanno aggiornati anche nel
-listino in cima a `gestione.sql`: e quello che vale. Le immagini in `img/`
+Descrizioni, foto e gruppi stanno nella lista `PRODOTTI` dentro `app.js`. Le
+taglie nell'elenco `TAGLIE` poco sopra, ripetute in `gestione.js` e nel trigger
+di `gestione.sql`. All'avvio la pagina legge `listino` (lettura pubblica):
+mostra solo gli articoli con `attivo` vero e ne usa il prezzo; se il database
+non risponde entro 4 secondi usa `PRODOTTI` com'e. `attivo` si cambia dal
+gestionale (vista Catalogo); i prezzi nel listino in cima a `gestione.sql`,
+che rieseguito non tocca `attivo`. Le immagini in `img/`
 sono gia ritagliate su sfondo comune, con prodotti allineati per categoria:
 una foto nuova va trattata allo stesso modo prima di sostituirla.
 

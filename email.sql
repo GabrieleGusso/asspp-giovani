@@ -123,7 +123,7 @@ begin
     vuole_c := p.conferma_stato is null;
     vuole_a := p.avviso_il is null;
     nota := case when p.conferma_stato = 'saltata'
-                 then 'piu di 3 pre-ordini da questa email in 24 ore: la conferma non e stata inviata.'
+                 then 'il pre-ordine è registrato, ma la conferma al cliente NON è partita: è almeno il quarto pre-ordine da questa email in 24 ore, forse un doppione. Se è valido, inviala dal gestionale con «Rinvia conferma»; se è un doppione, archivialo.'
                  else '' end;
     errore := null;
     esito  := '{}';
