@@ -81,11 +81,11 @@ function righeHtml(p: Preordine) {
         <td style="${CORPO};padding-top:12px;text-align:right;white-space:nowrap;color:${ROSSO}"><strong>${esc(euro(p.totale))}</strong></td></tr></table>`;
 }
 
-// Riquadro evidenziato, con filetto rosso a sinistra
+// Riquadro evidenziato: fondo caldo, filo sottile, titolo in rosso
 function riquadro(titolo: string, corpo: string) {
   return `<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse;margin:0 0 16px">
-    <tr><td style="${CORPO};background:${FONDO};border-left:3px solid ${ROSSO};padding:14px 18px">
-      <div style="font-family:${FONT};font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:${ORO};margin-bottom:4px">${titolo}</div>
+    <tr><td style="${CORPO};background:${FONDO};border:1px solid ${FILO};padding:14px 18px">
+      <div style="font-family:${FONT};font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:${ROSSO};margin-bottom:4px">${titolo}</div>
       ${corpo}</td></tr></table>`;
 }
 
