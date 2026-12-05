@@ -188,6 +188,18 @@ input:focus-visible{outline:2px solid var(--oro); outline-offset:1px}
 .regolamento ol{margin:0; padding-left:20px; font-size:14.5px}
 .regolamento li{margin-bottom:9px}
 .regolamento .iban{white-space:nowrap; font-variant-numeric:tabular-nums}
+/* passaggio tra merchandising e asta */
+nav.sezioni{display:inline-flex; gap:2px; padding:3px; margin-bottom:6px; border:1px solid var(--filo); border-radius:999px; background:var(--carta)}
+nav.sezioni a{padding:7px 16px; border-radius:999px; font-size:13px; font-weight:500; color:var(--inchiostro-2); text-decoration:none; transition:color .15s, background-color .15s}
+nav.sezioni a:hover{color:var(--inchiostro)}
+nav.sezioni a[aria-current="page"]{background:var(--inchiostro); color:var(--carta)}
+nav.sezioni a:focus-visible, .altra a:focus-visible{outline:2px solid var(--oro); outline-offset:2px}
+section.altra{border-top:1px solid var(--filo); background:var(--carta-2)}
+section.altra .wrap{padding-block:34px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px 28px}
+section.altra h2{font-family:var(--display); font-weight:500; font-size:24px; margin:0 0 4px}
+section.altra p{margin:0; color:var(--inchiostro-2); font-size:14.5px; max-width:52ch}
+section.altra a{display:inline-block; padding:11px 20px; border-radius:var(--raggio); background:var(--inchiostro); color:var(--carta); text-decoration:none; font-weight:500; font-size:14px; white-space:nowrap}
+section.altra a:hover{background:var(--rosso)}
 footer.piede{border-top:1px solid var(--filo)}
 footer.piede .wrap{padding-block:22px 30px; text-align:center; color:var(--inchiostro-2); font-size:12.5px}
 footer.piede .motto{margin-bottom:6px}
@@ -202,6 +214,7 @@ footer.piede .motto{margin-bottom:6px}
 
 <header class="testata">
   <div class="wrap gutter">
+    <nav class="sezioni" aria-label="Sezioni del sito"><a href="/">Merchandising</a><a href="asta" aria-current="page">Asta di beneficenza</a></nav>
     <div class="stemma" role="img" aria-label="Stemma dell'Associazione Ss. Pietro e Paolo"></div>
     <p class="motto">Fide constamus avita</p>
     <h1>Asta di beneficenza per la GMG di Seoul 2027</h1>
@@ -271,6 +284,16 @@ footer.piede .motto{margin-bottom:6px}
       <li>I proventi sono destinati interamente all'autofinanziamento della partecipazione dei giovani dell'Associazione alla GMG di Seoul 2027.</li>
       <li>I dati personali sono trattati come indicato nell'<a href="privacy">informativa sulla privacy</a>.</li>
     </ol>
+  </div>
+</section>
+
+<section class="altra" aria-labelledby="altra-tit">
+  <div class="wrap gutter">
+    <div>
+      <h2 id="altra-tit">Merchandising dell'Associazione</h2>
+      <p>Abbigliamento e accessori con lo stemma dell'Associazione: si pre-ordinano online e si ritirano in Sede.</p>
+    </div>
+    <a href="/">Vai al merchandising &rarr;</a>
   </div>
 </section>
 

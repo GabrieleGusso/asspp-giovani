@@ -173,6 +173,18 @@ textarea{min-height:84px; resize:vertical}
 .riquadro-esito h3{font-family:var(--display); font-weight:500; font-size:22px; margin:0 0 6px}
 pre.riepilogo{white-space:pre-wrap; font-family:var(--testo); font-size:13px; background:var(--carta);
      border:1px solid var(--filo); border-radius:var(--raggio); padding:14px; overflow-x:auto; margin:0 0 14px}
+/* passaggio tra merchandising e asta */
+nav.sezioni{display:inline-flex; gap:2px; padding:3px; margin-bottom:6px; border:1px solid var(--filo); border-radius:999px; background:var(--carta)}
+nav.sezioni a{padding:7px 16px; border-radius:999px; font-size:13px; font-weight:500; color:var(--inchiostro-2); text-decoration:none; transition:color .15s, background-color .15s}
+nav.sezioni a:hover{color:var(--inchiostro)}
+nav.sezioni a[aria-current="page"]{background:var(--inchiostro); color:var(--carta)}
+nav.sezioni a:focus-visible, .altra a:focus-visible{outline:2px solid var(--oro); outline-offset:2px}
+section.altra{border-top:1px solid var(--filo); background:var(--carta-2)}
+section.altra .wrap{padding-block:34px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px 28px}
+section.altra h2{font-family:var(--display); font-weight:500; font-size:24px; margin:0 0 4px}
+section.altra p{margin:0; color:var(--inchiostro-2); font-size:14.5px; max-width:52ch}
+section.altra a{display:inline-block; padding:11px 20px; border-radius:var(--raggio); background:var(--inchiostro); color:var(--carta); text-decoration:none; font-weight:500; font-size:14px; white-space:nowrap}
+section.altra a:hover{background:var(--rosso)}
 footer.piede{border-top:1px solid var(--filo)}
 footer.piede .wrap{padding-block:22px 30px; text-align:center; color:var(--inchiostro-2); font-size:12.5px}
 footer.piede .motto{margin-bottom:6px}
@@ -183,6 +195,7 @@ footer.piede .motto{margin-bottom:6px}
 
 <header class="testata">
   <div class="wrap gutter">
+    <nav class="sezioni" aria-label="Sezioni del sito"><a href="/" aria-current="page">Merchandising</a><a href="asta">Asta di beneficenza</a></nav>
     <div class="stemma" role="img" aria-label="Stemma dell'Associazione Ss. Pietro e Paolo"></div>
     <p class="motto">Fide constamus avita</p>
     <h1>Collezione dell'Associazione Ss. Pietro e Paolo</h1>
@@ -262,6 +275,16 @@ footer.piede .motto{margin-bottom:6px}
         </div>
       </div>
     </div>
+  </div>
+</section>
+
+<section class="altra" aria-labelledby="altra-tit">
+  <div class="wrap gutter">
+    <div>
+      <h2 id="altra-tit">Asta di beneficenza per la GMG di Seoul 2027</h2>
+      <p>Oltre cinquanta lotti, molti doni istituzionali, e i vini dell'Abbazia di Monte Oliveto Maggiore. Pre-offerte online fino al 19 dicembre, asta in Sede il 20.</p>
+    </div>
+    <a href="asta">Vai all'asta &rarr;</a>
   </div>
 </section>
 
