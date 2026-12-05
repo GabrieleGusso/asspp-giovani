@@ -457,6 +457,46 @@
     return box;
   }
 
+  // Nome di un lotto: si legge per intero; box.modifica() apre il campo, Salva
+  // (o Invio) chiede conferma, Annulla (o Esc) torna com'era.
+  function campoNome(opz){
+    var box = el("div", "campo-nome");
+    function vista(){
+      box.textContent = "";
+      box.appendChild(el("span", "num", opz.numero + " ·"));
+      box.appendChild(el("span", "testo", opz.valore));
+    }
+    function modifica(){
+      box.textContent = "";
+      box.appendChild(el("span", "num", opz.numero + " ·"));
+      var inp = el("textarea"); inp.rows = 2; inp.maxLength = 200; inp.value = opz.valore;
+      inp.setAttribute("aria-label", "Nome del lotto " + opz.numero);
+      var salva = el("button", "btn piccolo pieno", "Salva"); salva.type = "button";
+      var annulla = el("button", "btn piccolo", "Annulla"); annulla.type = "button";
+      var tasti = el("div", "tasti"); tasti.appendChild(salva); tasti.appendChild(annulla);
+      box.appendChild(inp); box.appendChild(tasti);
+      function leggi(){ return inp.value.replace(/\s+/g, " ").trim(); }
+      function invia(){
+        var t = leggi();
+        if (t.length < 2){ inp.setCustomValidity("Scrivi un nome di almeno 2 caratteri."); inp.reportValidity(); return; }
+        if (t === opz.valore){ vista(); return; }
+        opz.salva(t).then(function(fatto){ if (!fatto) vista(); });
+      }
+      inp.addEventListener("input", function(){ inp.setCustomValidity(""); });
+      salva.addEventListener("click", invia);
+      annulla.addEventListener("click", vista);
+      inp.addEventListener("keydown", function(ev){
+        if (ev.key === "Enter"){ ev.preventDefault(); invia(); }
+        if (ev.key === "Escape"){ ev.preventDefault(); vista(); }
+      });
+      inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length);
+    }
+    box.addEventListener("click", function(ev){ if (box.querySelector("textarea")) ev.stopPropagation(); });
+    box.modifica = modifica;
+    vista();
+    return box;
+  }
+
   function catalogo(){
     var pezzi = {};
     ordini.filter(function(o){ return !o.archiviato_il; }).forEach(function(o){
@@ -544,29 +584,36 @@
     $("c-parola-riga").hidden = !opz.parola;
     $("c-parola").value = "";
     $("c-parola-et").textContent = opz.parola ? "Per confermare scrivi " + opz.parola : "";
+    $("c-motivo-riga").hidden = !opz.motivo;
+    $("c-motivo").value = ""; $("c-motivo").placeholder = opz.motivo || "";
     var ok = $("c-ok");
     ok.textContent = opz.bottone || "Conferma";
     ok.className = "btn pieno" + (opz.pericolo ? " pericolo" : "");
-    ok.disabled = !!opz.parola;
+    ok.disabled = !!(opz.parola || opz.motivo);
 
     return new Promise(function(risolvi){
-      function suParola(){ ok.disabled = $("c-parola").value.trim().toUpperCase() !== opz.parola; }
+      function suParola(){
+        ok.disabled = (!!opz.parola && $("c-parola").value.trim().toUpperCase() !== opz.parola) ||
+                      (!!opz.motivo && $("c-motivo").value.trim().length < 3);
+      }
       function chiudi(valore){
         $("f-conferma").removeEventListener("submit", suInvio);
         $("c-annulla").removeEventListener("click", suAnnulla);
         $("c-parola").removeEventListener("input", suParola);
+        $("c-motivo").removeEventListener("input", suParola);
         d.removeEventListener("cancel", suAnnulla);
         if (d.open) d.close();
         risolvi(valore);
       }
-      function suInvio(ev){ ev.preventDefault(); if (!ok.disabled) chiudi({ data:$("c-data").value, spunta:$("c-spunta").checked }); }
+      function suInvio(ev){ ev.preventDefault(); if (!ok.disabled) chiudi({ data:$("c-data").value, spunta:$("c-spunta").checked, motivo:$("c-motivo").value.trim() }); }
       function suAnnulla(ev){ if (ev) ev.preventDefault(); chiudi(null); }
       $("f-conferma").addEventListener("submit", suInvio);
       $("c-annulla").addEventListener("click", suAnnulla);
       $("c-parola").addEventListener("input", suParola);
+      $("c-motivo").addEventListener("input", suParola);
       d.addEventListener("cancel", suAnnulla);
       d.showModal();
-      (opz.parola ? $("c-parola") : $("c-annulla")).focus();
+      (opz.motivo ? $("c-motivo") : opz.parola ? $("c-parola") : $("c-annulla")).focus();
     });
   }
 
@@ -827,9 +874,11 @@
     return Promise.all([
       api("asta_lotti?select=*&order=numero"),
       api("asta_offerte?select=*&order=importo.desc,creato_il"),
-      api("asta_partecipanti?select=*")
+      api("asta_partecipanti?select=*"),
+      api("asta_offerte_annullate?select=*&order=annullata_il.desc").catch(function(){ return []; })
     ]).then(function(r){
-      asta.lotti = r[0] || []; asta.offerte = r[1] || [];
+      asta.lotti = (r[0] || []).sort(function(a, b){ return ((a.copia_di || a.numero) - (b.copia_di || b.numero)) || (a.numero - b.numero); });
+      asta.offerte = r[1] || []; asta.annullate = r[3] || [];
       asta.partecipanti = {}; (r[2] || []).forEach(function(p){ asta.partecipanti[p.user_id] = p; });
       asta.caricata = true; asta.errore = null;
     }).catch(function(e){ asta.errore = e.message; });
@@ -847,6 +896,53 @@
 
   function offerteDi(numero){ return asta.offerte.filter(function(o){ return o.lotto === numero; }); }
   function chiDi(o){ return asta.partecipanti[o.user_id] || { nome:"?", cognome:"", email:"", telefono:"" }; }
+
+  // Annulla un'offerta (per esempio un importo sbagliato, su richiesta di chi
+  // l'ha fatta). Resta registrata fra le annullate con il motivo.
+  function annullaOfferta(l, o, inTesta, seconda){
+    var p = chiDi(o);
+    var effetto = !inTesta ? "L'offerta più alta resta quella di adesso." :
+      seconda ? "Torna in testa l'offerta di " + euro(seconda.importo) + " di " + chiDi(seconda).nome + " " + chiDi(seconda).cognome + ". Nessuna email automatica a chi l'ha fatta: se serve, avvisate voi." :
+      "Il lotto resta senza offerte e si riparte dalla base di " + euro(l.base) + ".";
+    chiedi({ titolo:"Annullare l'offerta?", pericolo:true, bottone:"Annulla offerta",
+             dettagli:["Lotto " + l.numero + " · " + l.titolo, euro(o.importo) + " di " + p.nome + " " + p.cognome + ", " + dataOra(o.creato_il)],
+             testo:"L'offerta esce dall'asta e non si può ripristinare: resta solo nell'elenco delle annullate, con il motivo. " + effetto,
+             motivo:"Per esempio: importo sbagliato, ce l'ha chiesto per email il 5 dicembre" })
+      .then(function(r){
+        if (!r) return;
+        api("rpc/asta_annulla_offerta", { method:"POST", body:{ p_id:o.id, p_motivo:r.motivo } })
+          .then(function(){ messaggio("Offerta annullata."); })
+          .catch(function(e){ messaggio("Non annullata: " + e.message, true); })
+          .then(function(){ return caricaAsta(); }).then(disegna);
+      });
+  }
+
+  // Oggetti uguali: il duplicato ha un numero nuovo, la stessa foto e offerte sue.
+  function duplicaLotto(l){
+    chiedi({ titolo:"Duplicare il lotto " + l.numero + "?",
+             dettagli:[l.titolo, "base " + euro(l.base)],
+             testo:"Serve quando ci sono più oggetti uguali: nasce un nuovo lotto, con il primo numero libero, la stessa foto, la stessa descrizione e la stessa base, e con offerte separate. Sulla pagina compare subito dopo questo. Se volete distinguerli, cambiate poi il nome con «cambia nome».",
+             bottone:"Duplica" })
+      .then(function(ok){
+        if (!ok) return;
+        api("rpc/asta_duplica_lotto", { method:"POST", body:{ p_numero:l.numero } })
+          .then(function(n){ messaggio("Creato il lotto " + n + ", copia del lotto " + l.numero + "."); })
+          .catch(function(e){ messaggio("Non duplicato: " + e.message, true); })
+          .then(function(){ return caricaAsta(); }).then(disegna);
+      });
+  }
+  function eliminaCopia(l){
+    chiedi({ titolo:"Eliminare il lotto " + l.numero + "?", pericolo:true, bottone:"Elimina lotto",
+             dettagli:[l.titolo, "copia del lotto " + l.copia_di],
+             testo:"Sparisce dall'asta e dal gestionale. Si può fare solo con i lotti duplicati che non hanno offerte." })
+      .then(function(ok){
+        if (!ok) return;
+        api("rpc/asta_elimina_copia", { method:"POST", body:{ p_numero:l.numero } })
+          .then(function(){ messaggio("Lotto " + l.numero + " eliminato."); })
+          .catch(function(e){ messaggio("Non eliminato: " + e.message, true); })
+          .then(function(){ return caricaAsta(); }).then(disegna);
+      });
+  }
 
   function disegnaAsta(){
     $("g-linguette").hidden = true; $("g-cerca").hidden = true;
@@ -868,7 +964,7 @@
       var d = el("div", "cifra"); d.appendChild(el("div", "v", String(x[0]))); d.appendChild(el("div", "d", x[1])); cifre.appendChild(d);
     });
 
-    box.appendChild(el("p", "muto", "Le offerte non si possono modificare né cancellare. La base d'asta si può cambiare finché il lotto non ha offerte. Clicca un lotto per vedere tutte le offerte. Nomi e contatti li vedete solo voi: sulla pagina dell'asta compare solo l'importo più alto."));
+    box.appendChild(el("p", "muto", "Le offerte non si possono modificare; si possono annullare dal dettaglio del lotto, per esempio se qualcuno ha sbagliato importo, indicando il motivo. Il nome di un lotto si cambia con «cambia nome»; con «duplica» si aggiunge un lotto uguale, per gli oggetti doppi; la base d'asta finché il lotto non ha offerte. Clicca un lotto per vedere tutte le offerte. Nomi e contatti li vedete solo voi: sulla pagina dell'asta compare solo l'importo più alto."));
     var t = el("table", "tabella"), th = el("thead"), tr = el("tr");
     [["Lotto"],["Base","n"],["Offerte","n"],["Più alta","n"],["Chi"],["Sulla pagina"]].forEach(function(c){ tr.appendChild(el("th", c[1], c[0])); });
     th.appendChild(tr); t.appendChild(th);
@@ -876,7 +972,44 @@
     asta.lotti.forEach(function(l){
       var of = offerteDi(l.numero), top = of[0];
       var r = el("tr", "lotto-riga" + (l.attivo ? "" : " spento"));
-      r.appendChild(el("td", null, l.numero + " · " + l.titolo));
+      var tdn = el("td");
+      var nome = campoNome({ numero:l.numero, valore:l.titolo, salva:function(nuovo){
+        return chiedi({ titolo:"Cambiare il nome del lotto " + l.numero + "?",
+                        dettagli:["da «" + l.titolo + "»", "a «" + nuovo + "»"],
+                        testo:"Il nuovo nome compare subito sulla pagina dell'asta, negli avvisi di offerta superata e nel CSV." +
+                              (of.length ? " Chi ha già offerto lo vedrà cambiato nella sua area personale." : ""),
+                        bottone:"Cambia nome" })
+          .then(function(ok){
+            if (!ok) return false;
+            return api("asta_lotti?numero=eq." + l.numero, { method:"PATCH", body:{ titolo:nuovo }, prefer:"return=representation" })
+              .then(function(res){
+                if (!res || !res.length) throw new Error("modifica non permessa");
+                l.titolo = res[0].titolo; disegna();
+                messaggio("Nome del lotto " + l.numero + " cambiato.");
+                return true;
+              })
+              .catch(function(e){ messaggio("Non salvato: " + e.message, true); caricaAsta().then(disegna); return false; });
+          });
+      }});
+      tdn.appendChild(nome);
+      var az = el("div", "azioni-lotto");
+      var bm = el("button", "link piccolo", "cambia nome"); bm.type = "button";
+      bm.setAttribute("aria-label", "Cambia il nome del lotto " + l.numero);
+      bm.addEventListener("click", function(ev){ ev.stopPropagation(); nome.modifica(); });
+      az.appendChild(bm);
+      var bd = el("button", "link piccolo", "duplica"); bd.type = "button";
+      bd.setAttribute("aria-label", "Duplica il lotto " + l.numero);
+      bd.addEventListener("click", function(ev){ ev.stopPropagation(); duplicaLotto(l); });
+      az.appendChild(bd);
+      if (l.copia_di && !of.length){
+        var be = el("button", "link piccolo pericolo", "elimina"); be.type = "button";
+        be.setAttribute("aria-label", "Elimina il lotto " + l.numero);
+        be.addEventListener("click", function(ev){ ev.stopPropagation(); eliminaCopia(l); });
+        az.appendChild(be);
+      }
+      if (l.copia_di) az.appendChild(el("span", "muto", "copia del lotto " + l.copia_di));
+      tdn.appendChild(az);
+      r.appendChild(tdn);
       var tdb = el("td", "n");
       if (of.length){
         tdb.textContent = euro(l.base); tdb.title = "Ha già offerte: la base non si può più cambiare";
@@ -935,16 +1068,30 @@
       tdv.appendChild(lab); r.appendChild(tdv);
       tb.appendChild(r);
 
-      if (of.length){
+      var ann = (asta.annullate || []).filter(function(a){ return a.lotto === l.numero; });
+      if (of.length || ann.length){
         var dr = el("tr", "dettaglio"); dr.hidden = !asta.aperti[l.numero];
         var td = el("td"); td.colSpan = 6;
         var ol = el("ol");
-        of.forEach(function(o){
+        of.forEach(function(o, i){
           var p = chiDi(o);
-          ol.appendChild(el("li", null, euro(o.importo) + " · " + p.nome + " " + p.cognome + " · " + p.telefono + " · " + p.email + " · " + dataOra(o.creato_il) +
-            (o.avviso_stato === "inviato" ? " · avvisato che è stata superata" : o.avviso_errore ? " · avviso non partito: " + o.avviso_errore : "")));
+          var li = el("li", null, euro(o.importo) + " · " + p.nome + " " + p.cognome + " · " + p.telefono + " · " + p.email + " · " + dataOra(o.creato_il) +
+            (o.avviso_stato === "inviato" ? " · avvisato che è stata superata" : o.avviso_errore ? " · avviso non partito: " + o.avviso_errore : "") + " ");
+          var b = el("button", "link pericolo", "Annulla offerta"); b.type = "button";
+          b.addEventListener("click", function(ev){ ev.stopPropagation(); annullaOfferta(l, o, i === 0, of[1]); });
+          li.appendChild(b); ol.appendChild(li);
         });
-        td.appendChild(ol); dr.appendChild(td); tb.appendChild(dr);
+        if (of.length) td.appendChild(ol);
+        if (ann.length){
+          td.appendChild(el("div", "annullate-tit", "Offerte annullate"));
+          var ul = el("ul", "annullate");
+          ann.forEach(function(a){
+            ul.appendChild(el("li", null, euro(a.importo) + " · " + a.nome + " " + a.cognome + " · " + a.email + " · fatta " + dataOra(a.creato_il) +
+              " · annullata " + dataOra(a.annullata_il) + " · motivo: " + a.motivo));
+          });
+          td.appendChild(ul);
+        }
+        dr.appendChild(td); tb.appendChild(dr);
         r.addEventListener("click", function(){ asta.aperti[l.numero] = !asta.aperti[l.numero]; dr.hidden = !asta.aperti[l.numero]; });
       }
     });

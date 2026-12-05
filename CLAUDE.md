@@ -114,7 +114,11 @@ non risponde entro 4 secondi usa `PRODOTTI` com'e. `attivo` e `prezzo` si
 cambiano dal gestionale (vista Catalogo); i valori in cima a `gestione.sql`
 sono solo quelli di partenza e rieseguirlo non li tocca. Le basi d'asta si
 cambiano dal gestionale (Asta) finche il lotto non ha offerte (trigger
-`asta_base_ferma`); rieseguire `asta.sql` non le tocca. Le immagini in `img/`
+`asta_base_ferma`), i nomi dei lotti sempre; rieseguire `asta.sql` non tocca
+ne basi ne nomi. Dal gestionale si duplicano i lotti per oggetti uguali
+(RPC `asta_duplica_lotto`, colonna `copia_di` per la foto; eliminabili con
+`asta_elimina_copia` solo senza offerte) e si annullano le offerte con un
+motivo (RPC `asta_annulla_offerta`, che le sposta in `asta_offerte_annullate`). Le immagini in `img/`
 sono gia ritagliate su sfondo comune, con prodotti allineati per categoria:
 una foto nuova va trattata allo stesso modo prima di sostituirla.
 

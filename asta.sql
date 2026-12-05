@@ -52,6 +52,9 @@ create table if not exists public.asta_lotti (
   base         numeric(10,2) not null check (base > 0),
   attivo       boolean       not null default true
 );
+-- Oggetti uguali: un lotto duplicato dal gestionale ha un numero nuovo, offerte
+-- sue e la foto del lotto da cui e copiato (copia_di). Gli originali hanno null.
+alter table public.asta_lotti add column if not exists copia_di integer references public.asta_lotti (numero);
 
 insert into public.asta_lotti (numero, categoria, titolo, descrizione, provenienza, base) values
   (1, 'Strumenti di scrittura', 'Penna Montblanc (Bordeaux e Oro)',
@@ -180,10 +183,10 @@ insert into public.asta_lotti (numero, categoria, titolo, descrizione, provenien
   (42, 'Musica e collezionismo istituzionale', 'Vinile e CD "Il Centenario della Banda Musicale dell''Arma dei Carabinieri" (Sanremo 2020)',
    'Edizione celebrativa sigillata comprensiva di disco in vinile LP e CD dedicati all''esibizione del Centenario della Banda Musicale dell''Arma dei Carabinieri al Festival di Sanremo 2020.',
    'Dono dal comando generale dei Carabinieri di Roma. Oggetto da collezione.', 25)
--- Rieseguire il file aggiorna i testi ma non le basi d'asta, che si cambiano
--- dal gestionale.
+-- Rieseguire il file aggiorna categorie, descrizioni e provenienze ma non i
+-- nomi e le basi d'asta, che si cambiano dal gestionale.
 on conflict (numero) do update set
-  categoria = excluded.categoria, titolo = excluded.titolo, descrizione = excluded.descrizione,
+  categoria = excluded.categoria, descrizione = excluded.descrizione,
   provenienza = excluded.provenienza;
 
 alter table public.asta_lotti enable row level security;
@@ -199,13 +202,14 @@ drop policy if exists "chi e collegato vede i lotti" on public.asta_lotti;
 create policy "chi e collegato vede i lotti" on public.asta_lotti
   for select to authenticated
   using (attivo or (select public.is_admin()));
-grant update (attivo, base) on table public.asta_lotti to authenticated;
+grant update (attivo, base, titolo) on table public.asta_lotti to authenticated;
 drop policy if exists "amministratori ritirano i lotti" on public.asta_lotti;
 drop policy if exists "amministratori modificano i lotti" on public.asta_lotti;
 create policy "amministratori modificano i lotti" on public.asta_lotti
   for update to authenticated
   using ((select public.is_admin()))
-  with check ((select public.is_admin()) and base = trunc(base) and base between 1 and 100000);
+  with check ((select public.is_admin()) and base = trunc(base) and base between 1 and 100000
+              and titolo = btrim(titolo) and char_length(titolo) between 2 and 200);
 
 -- --------------------------------------------------------------------------
 -- 2. Partecipanti: una riga per account, creata alla registrazione con i dati
@@ -445,6 +449,122 @@ grant execute on function public.asta_offri(integer, numeric) to authenticated;
 grant execute on function public.asta_elimina_account() to authenticated;
 grant execute on function public.asta_stato() to anon, authenticated;
 
+-- Offerte annullate dagli amministratori (per esempio un importo sbagliato,
+-- su richiesta di chi l'ha fatta). L'offerta esce dall'asta ma resta qui, con
+-- chi l'ha annullata, quando e perche. Si cancella con la pulizia finale.
+create table if not exists public.asta_offerte_annullate (
+  id            bigint        primary key,
+  lotto         integer       not null,
+  user_id       uuid          not null,
+  nome          text          not null,
+  cognome       text          not null,
+  email         text          not null,
+  importo       numeric(10,2) not null,
+  creato_il     timestamptz   not null,
+  annullata_il  timestamptz   not null default now(),
+  annullata_da  uuid          not null,
+  motivo        text          not null
+);
+alter table public.asta_offerte_annullate enable row level security;
+revoke all on table public.asta_offerte_annullate from anon, authenticated;
+grant select on table public.asta_offerte_annullate to authenticated;
+drop policy if exists "amministratori vedono le offerte annullate" on public.asta_offerte_annullate;
+create policy "amministratori vedono le offerte annullate" on public.asta_offerte_annullate
+  for select to authenticated
+  using ((select public.is_admin()));
+
+create or replace function public.asta_annulla_offerta(p_id bigint, p_motivo text)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  o public.asta_offerte;
+  p public.asta_partecipanti;
+  motivo text := btrim(coalesce(p_motivo, ''));
+begin
+  if not public.is_admin() then
+    raise exception 'Solo gli amministratori possono annullare un''offerta.';
+  end if;
+  if char_length(motivo) < 3 or char_length(motivo) > 500 then
+    raise exception 'Scrivi il motivo dell''annullamento (da 3 a 500 caratteri).';
+  end if;
+  select * into o from public.asta_offerte where id = p_id;
+  if not found then
+    raise exception 'Offerta non trovata: forse e gia stata annullata.';
+  end if;
+  -- Stesso blocco di asta_offri: nessuna offerta nuova sul lotto nel frattempo.
+  perform 1 from public.asta_lotti where numero = o.lotto for update;
+  select * into o from public.asta_offerte where id = p_id;
+  if not found then
+    raise exception 'Offerta non trovata: forse e gia stata annullata.';
+  end if;
+  select * into p from public.asta_partecipanti where user_id = o.user_id;
+  insert into public.asta_offerte_annullate
+    (id, lotto, user_id, nome, cognome, email, importo, creato_il, annullata_da, motivo)
+  values (o.id, o.lotto, o.user_id, coalesce(p.nome, ''), coalesce(p.cognome, ''), coalesce(p.email, ''),
+          o.importo, o.creato_il, (select auth.uid()), motivo);
+  delete from public.asta_offerte where id = p_id;
+end;
+$$;
+revoke all on function public.asta_annulla_offerta(bigint, text) from public, anon;
+
+-- Duplicare un lotto (per oggetti uguali): numero nuovo, stessi testi, base e
+-- foto, nessuna offerta. Restituisce il numero del nuovo lotto.
+create or replace function public.asta_duplica_lotto(p_numero integer)
+returns integer
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  l     public.asta_lotti;
+  nuovo integer;
+begin
+  if not public.is_admin() then
+    raise exception 'Solo gli amministratori possono duplicare un lotto.';
+  end if;
+  select * into l from public.asta_lotti where numero = p_numero;
+  if not found then
+    raise exception 'Lotto non trovato.';
+  end if;
+  -- Un duplicato alla volta, cosi due amministratori non prendono lo stesso numero.
+  perform pg_advisory_xact_lock(hashtext('asta_duplica_lotto'));
+  select coalesce(max(numero), 0) + 1 into nuovo from public.asta_lotti;
+  insert into public.asta_lotti (numero, categoria, titolo, descrizione, provenienza, base, attivo, copia_di)
+  values (nuovo, l.categoria, l.titolo, l.descrizione, l.provenienza, l.base, true, coalesce(l.copia_di, l.numero));
+  return nuovo;
+end;
+$$;
+
+-- Eliminare un duplicato creato per sbaglio: solo se e una copia e non ha offerte.
+create or replace function public.asta_elimina_copia(p_numero integer)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if not public.is_admin() then
+    raise exception 'Solo gli amministratori possono eliminare un lotto.';
+  end if;
+  perform 1 from public.asta_lotti where numero = p_numero and copia_di is not null for update;
+  if not found then
+    raise exception 'Si possono eliminare solo i lotti duplicati.';
+  end if;
+  if exists (select 1 from public.asta_offerte where lotto = p_numero) then
+    raise exception 'Il lotto % ha delle offerte: non si puo eliminare, al massimo ritirarlo dalla pagina.', p_numero;
+  end if;
+  delete from public.asta_lotti where numero = p_numero;
+end;
+$$;
+revoke all on function public.asta_duplica_lotto(integer) from public, anon;
+revoke all on function public.asta_elimina_copia(integer) from public, anon;
+grant execute on function public.asta_duplica_lotto(integer) to authenticated;
+grant execute on function public.asta_elimina_copia(integer) to authenticated;
+grant execute on function public.asta_annulla_offerta(bigint, text) to authenticated;
+
 -- --------------------------------------------------------------------------
 -- 4. Coda degli avvisi "offerta superata". Usa la stessa Edge Function e lo
 --    stesso segreto delle email dei pre-ordini (email.sql).
@@ -535,6 +655,7 @@ begin
     return;
   end if;
   delete from public.asta_offerte;
+  delete from public.asta_offerte_annullate;
   delete from auth.users u
    where exists (select 1 from public.asta_partecipanti p where p.user_id = u.id)
      and not exists (select 1 from public.amministratori a where a.user_id = u.id);

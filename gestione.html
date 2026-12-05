@@ -138,6 +138,14 @@ table.tabella{width:100%; border-collapse:collapse; font-size:13.5px; margin-bot
 .campo-prezzo input[type=text]{width:84px; padding:6px 8px; font-size:14px; text-align:right; font-variant-numeric:tabular-nums}
 .btn.piccolo{padding:5px 10px; font-size:12.5px}
 .campo-prezzo .btn[hidden]{display:inline-block !important; visibility:hidden}
+.campo-nome{display:flex; align-items:baseline; gap:6px; min-width:240px}
+.campo-nome .num{flex:none; font-variant-numeric:tabular-nums}
+.campo-nome .link.piccolo{font-size:12.5px; flex:none}
+.campo-nome textarea{flex:1; min-height:0; padding:5px 7px; font-size:14px; resize:none}
+.campo-nome .tasti{display:flex; flex-direction:column; gap:4px; flex:none}
+.azioni-lotto{display:flex; gap:12px; margin:3px 0 0 22px; font-size:12.5px}
+.azioni-lotto .link{font-size:12.5px}
+.link.piccolo.pericolo{margin-left:0}
 
 /* Asta */
 .tabella tr.lotto-riga{cursor:pointer}
@@ -146,6 +154,10 @@ table.tabella{width:100%; border-collapse:collapse; font-size:13.5px; margin-bot
 .tabella td.chi-offre a{color:var(--inchiostro-2)}
 .tabella tr.dettaglio td{background:var(--carta-2); font-size:13px}
 .tabella tr.dettaglio ol{margin:4px 0; padding-left:20px}
+.tabella tr.dettaglio li{margin:2px 0}
+.link.pericolo{color:var(--rosso); font-size:12.5px; margin-left:4px}
+.annullate-tit{margin:10px 0 2px; font-weight:600; color:var(--inchiostro-2)}
+.tabella tr.dettaglio ul.annullate{margin:0; padding-left:20px; color:var(--inchiostro-2); text-decoration:line-through; text-decoration-color:var(--filo)}
 .tabella .spento td{opacity:.55}
 
 /* Finestre */
@@ -252,6 +264,7 @@ dialog .riga{margin-bottom:12px}
       <div class="dettagli" id="c-dettagli" hidden></div>
       <div class="riga" id="c-data-riga" hidden><label class="et" for="c-data">Data</label><input type="date" id="c-data"></div>
       <div class="riga" id="c-spunta-riga" hidden><label class="spunta"><input type="checkbox" id="c-spunta"> <span id="c-spunta-testo"></span></label></div>
+      <div class="riga" id="c-motivo-riga" hidden><label class="et" for="c-motivo">Motivo</label><textarea id="c-motivo" rows="2" maxlength="500"></textarea></div>
       <div class="riga" id="c-parola-riga" hidden><label class="et" for="c-parola" id="c-parola-et"></label><input type="text" id="c-parola" autocomplete="off"></div>
     </div>
     <div class="piede">

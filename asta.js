@@ -134,9 +134,14 @@
       api("asta_offerte?select=id,lotto,importo,creato_il&order=creato_il.desc")
     ]).then(function(r){ profilo = (r[0] && r[0][0]) || null; mie = r[1] || []; });
   }
+  // Un lotto duplicato usa la foto del lotto da cui e copiato.
+  function fotoDi(l){ return "img/asta/" + String(l.copia_di || l.numero).padStart(2, "0") + ".jpg"; }
   function carica(){
     return Promise.all([
-      api("asta_lotti?select=numero,categoria,titolo,descrizione,provenienza,base&order=numero").then(function(l){ lotti = l || []; }),
+      api("asta_lotti?select=*&order=numero").then(function(l){
+        // I duplicati stanno subito dopo il lotto da cui sono copiati.
+        lotti = (l || []).sort(function(a, b){ return ((a.copia_di || a.numero) - (b.copia_di || b.numero)) || (a.numero - b.numero); });
+      }),
       caricaStato(),
       caricaMie()
     ]).then(function(){
@@ -296,7 +301,7 @@
   function scheda(l){
     var li = el("li");
     var b = el("button", "scheda"); b.type = "button"; b.id = "scheda-" + l.numero;
-    var img = el("img"); img.src = "img/asta/" + String(l.numero).padStart(2, "0") + ".jpg";
+    var img = el("img"); img.src = fotoDi(l);
     img.alt = l.titolo; img.loading = "lazy"; img.decoding = "async"; img.width = 600; img.height = 800;
     b.appendChild(img);
     var c = el("div", "corpo");
@@ -340,7 +345,7 @@
     var x = el("button", "chiudi-x", "×"); x.type = "button"; x.setAttribute("aria-label", "Chiudi");
     x.addEventListener("click", function(){ chiudiPannello(); });
     pan.appendChild(x);
-    var img = el("img"); img.src = "img/asta/" + String(l.numero).padStart(2, "0") + ".jpg"; img.alt = l.titolo;
+    var img = el("img"); img.src = fotoDi(l); img.alt = l.titolo;
     pan.appendChild(img);
     var d = el("div", "dentro"); d.id = "pannello-dentro";
     pan.appendChild(d);

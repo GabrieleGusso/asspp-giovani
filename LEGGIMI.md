@@ -189,7 +189,21 @@ email automatica è l'avviso a chi viene superato.
 
 Nel gestionale, con il pulsante **Asta** in alto, vedete per ogni lotto la base,
 le offerte, la più alta con nome, telefono ed email, e cliccando la riga tutte
-le offerte. La base d'asta si cambia lì finché il lotto non ha offerte. Da lì si può ritirare un lotto dalla pagina (con conferma) e
+le offerte. Da lì, sempre con una finestra di conferma, si può anche:
+
+- **cambiare il nome** di un lotto («cambia nome»), in qualsiasi momento;
+- **cambiare la base d'asta**, finché il lotto non ha offerte;
+- **duplicare un lotto** («duplica») quando ci sono più oggetti uguali: nasce un
+  lotto con il primo numero libero, la stessa foto, descrizione e base, e
+  offerte separate; sulla pagina compare subito dopo l'originale. Un duplicato
+  fatto per sbaglio si elimina («elimina») finché non ha offerte;
+- **annullare un'offerta** (per esempio un importo sbagliato, su richiesta di
+  chi l'ha fatta): si apre il lotto, «Annulla offerta» e si scrive il motivo.
+  L'offerta esce dall'asta ma resta nell'elenco delle annullate, con data e
+  motivo. Se era la più alta torna in testa quella precedente; a chi l'aveva
+  fatta non parte nessuna email, quindi se serve avvisatelo voi.
+
+Si può poi ritirare un lotto dalla pagina (con conferma) e
 scaricare il CSV per la sera dell'asta, con la prima e la seconda offerta di
 ogni lotto.
 
