@@ -263,6 +263,7 @@
   var FILTRI = [
     { id:"tutti", nome:"Tutti" },
     { id:"doni", nome:"Doni istituzionali" },
+    { id:"vini", nome:"Vini" },
     { id:"senza", nome:"Senza offerte" },
     { id:"mie", nome:"Le mie offerte", soloDentro:true }
   ];
@@ -278,6 +279,7 @@
   }
   function visibile(l){
     if (filtro === "doni" && !l.provenienza) return false;
+    if (filtro === "vini" && !/^Vini\b/.test(l.categoria)) return false;
     if (filtro === "senza" && stato[l.numero] && stato[l.numero].offerte) return false;
     if (filtro === "mie" && miaMassima(l.numero) == null) return false;
     if (cerca){
