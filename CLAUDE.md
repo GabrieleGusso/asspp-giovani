@@ -63,7 +63,8 @@ anteprima.jpg   immagine di anteprima per la condivisione del link
 img/            le 13 foto degli articoli, 1000x750, sfondo comune
 asta.html       pagina dell'asta (/asta), con asta.js
 asta.sql        lotti e basi d'asta, iscritti, offerte, avvisi e pulizia
-img/asta/       42 foto dei lotti, 600x800, NN.jpg = lotto NN
+img/asta/       42 foto dei lotti, 600x800, NN.jpg = lotto NN, scontornate
+                (maschera Vision di macOS) su sfondo 236,232,223 come img/
 privacy.html    informativa privacy (art. 13 GDPR), con parti [DA COMPLETARE]
 LEGGIMI.md      le stesse istruzioni, in forma discorsiva
 ```
