@@ -630,7 +630,7 @@
   }
 
   function segnaPagato(o){
-    chiedi({ titolo:"Segnare come pagato?", testo:nomeDi(o) + ", " + euro(o.totale) + ". Indica il giorno del bonifico.",
+    chiedi({ titolo:"Segnare come pagato?", testo:nomeDi(o) + ", " + euro(o.totale) + ". Indica il giorno del pagamento (bonifico o contanti).",
              data:true, bottone:"Segna pagato" })
       .then(function(r){ if (r) aggiorna(o, { pagato_il:daCalendario(r.data) }, "Segnato come pagato.").catch(function(){}); });
   }

@@ -19,10 +19,10 @@ import nodemailer from "npm:nodemailer@6.9.16";
 
 const MITTENTE = "Associazione Ss. Pietro e Paolo";
 
-// Pagamento: DA COMPLETARE prima di aprire i pre-ordini, poi ripubblicare la funzione.
-const IBAN = "XXXXXXXXXXXXXX";
-const INTESTATARIO = "YYYYY";
-const CAUSALE = "ZZZZZ";
+// Pagamento dei pre-ordini: bonifico (causale con nome e cognome) o contanti alla consegna.
+const IBAN = "VA15 0010 0000 0024 8080 02";
+const INTESTATARIO = "Associazione Ss. Pietro e Paolo";
+const CAUSALE = "Merchandising ASSPP";
 
 // Pagina di gestione dei pre-ordini, linkata nelle email di avviso.
 const GESTIONALE = "https://asspp-giovani.vercel.app/gestione";
@@ -107,7 +107,7 @@ abbiamo ricevuto il tuo pre-ordine. Ecco il riepilogo:
 ${righeTesto(p)}
 
 PAGAMENTO
-Il pagamento avviene solo tramite bonifico sull'IBAN dedicato ${IBAN}, intestato a ${INTESTATARIO}, con causale ${CAUSALE}.
+Puoi pagare con bonifico sull'IBAN dedicato ${IBAN}, intestato ad ${INTESTATARIO}, con causale "${CAUSALE} ${p.nome} ${p.cognome}", oppure in contanti al momento del ritiro.
 
 RITIRO
 Gli articoli si ritirano in Sede la domenica mattina, nel mese di febbraio. Seguiranno indicazioni più dettagliate.
@@ -125,9 +125,10 @@ ${PIEDE}`;
   <p style="margin:0 0 14px;color:${ROSSO}"><strong>Gentile ${esc(p.nome)},</strong></p>
   <p style="margin:0 0 18px">abbiamo ricevuto il tuo <strong>pre-ordine</strong>. Ecco il riepilogo:</p>
   ${righeHtml(p)}
-  ${riquadro("Pagamento", `Il pagamento avviene <strong>solo tramite bonifico</strong> sull'IBAN dedicato
-      <strong style="white-space:nowrap">${esc(IBAN)}</strong>, intestato a <strong>${esc(INTESTATARIO)}</strong>,
-      con causale <strong>${esc(CAUSALE)}</strong>.`)}
+  ${riquadro("Pagamento", `Puoi pagare con <strong>bonifico</strong> sull'IBAN dedicato
+      <strong style="white-space:nowrap">${esc(IBAN)}</strong>, intestato ad <strong>${esc(INTESTATARIO)}</strong>,
+      con causale <strong>${esc(CAUSALE + " " + p.nome + " " + p.cognome)}</strong>,
+      oppure <strong>in contanti al momento del ritiro</strong>.`)}
   ${riquadro("Ritiro", `Gli articoli si ritirano <strong>in Sede la domenica mattina, nel mese di febbraio</strong>.
       Seguiranno indicazioni più dettagliate.`)}
   <p style="margin:22px 0 14px">Il pre-ordine non è un acquisto, ma <strong>impegna al pagamento</strong>: gli articoli

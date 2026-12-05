@@ -98,8 +98,8 @@ function → Via Editor**. Chiamala esattamente `preordine-email`, cancella il
 codice di esempio, incolla tutto `supabase/functions/preordine-email/index.ts` e
 premi Deploy. Per copiare il file dal terminale usa
 `LC_ALL=en_US.UTF-8 pbcopy < supabase/functions/preordine-email/index.ts`: senza
-`LC_ALL` le lettere accentate arrivano storpiate nelle email. Prima di aprire i
-pre-ordini compila IBAN, intestatario e causale in cima al file. Poi, nei
+`LC_ALL` le lettere accentate arrivano storpiate nelle email. IBAN, intestatario
+e causale stanno in cima al file: se cambiano, ripubblica la funzione. Poi, nei
 dettagli della funzione, disattiva **Verify JWT**
 (Enforce JWT verification) e salva.
 

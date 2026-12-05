@@ -96,8 +96,10 @@ nell'URL, cosi il push funziona anche se in `gh` e attivo l'account di GUP.
   con l'estensione http (sincrona) e a registrare l'esito.
   Il connettore Supabase di Claude vede solo l'account di GUP, quindi questi
   passi li fa Gabriele dalla dashboard.
-- IBAN, intestatario e causale in cima alla funzione sono segnaposto
-  (XXXX, YYYY, ZZZZ): vanno compilati e la funzione ripubblicata.
+- Pagamento: pre-ordini con bonifico (causale "Merchandising ASSPP" + nome e
+  cognome, IBAN in cima alla funzione) o contanti al ritiro; asta in contanti
+  il 20 dicembre o, per importi elevati, bonifico con causale "Asta Natale 2026"
+  (regolamento in asta.html). Dopo ogni modifica la funzione va ripubblicata.
 - Gestione: da attivare a mano con il punto 7 di LEGGIMI.md (gestione.sql,
   utente in Authentication, riga in `amministratori`, URL di redirect;
   iscrizioni chiuse solo se l'asta non e attiva). La password
