@@ -568,7 +568,7 @@
         });
       })
       .catch(function(e){
-        err.textContent = /not confirmed/i.test(e.message) ? "Devi prima confermare l'email: apri il link che ti abbiamo mandato (guarda anche nello Spam)." :
+        err.textContent = /not confirmed/i.test(e.message) ? "Devi prima confermare l'email: apri il link che ti abbiamo mandato. Se l'email è nello Spam, segnala che non è spam: così il link diventa cliccabile." :
                           e.status === 400 ? "Email o password non corrette." :
                           e.status === 429 ? "Troppi tentativi: riprova tra qualche minuto." : "Accesso non riuscito: " + e.message;
         err.hidden = false;
@@ -581,7 +581,7 @@
     if (!email){ err.textContent = "Scrivi prima la tua email, poi premi di nuovo «Password dimenticata?»."; err.hidden = false; return; }
     var dove = location.origin + location.pathname;
     auth("recover?redirect_to=" + encodeURIComponent(dove), { email:email })
-      .then(function(){ err.hidden = true; $("d-account").close(); messaggio("Se l'indirizzo è registrato, ti arriva un'email con il link per scegliere una nuova password."); })
+      .then(function(){ err.hidden = true; $("d-account").close(); messaggio("Se l'indirizzo è registrato, ti arriva un'email con il link per scegliere una nuova password. Se non la trovi, guarda nello Spam e segnala che non è spam: così il link diventa cliccabile."); })
       .catch(function(e){ err.textContent = "Invio non riuscito: " + e.message; err.hidden = false; });
   });
 
