@@ -36,7 +36,9 @@ modifiche, dove gli articoli gia presenti tengono il prezzo di allora; lo storic
 `preordini_storico`. La cancellazione e permessa solo sui pre-ordini archiviati.
 
 `asta.html` (servita come `/asta`) e l'asta di beneficenza per la GMG di Seoul
-2027 (20 dicembre in Sede): 42 lotti con pre-offerte online. Account con Supabase
+2027 (20 dicembre in Sede): 59 lotti con pre-offerte online, un pezzo per lotto
+(oggetti uguali e le tre bottiglie per vino dell'Abbazia di Monte Oliveto sono
+copie con `copia_di`, create da `asta.sql`). Account con Supabase
 Auth (iscrizione aperta, email confermata, metadati nome/cognome/telefono che un
 trigger copia in `asta_partecipanti`). Le offerte passano solo dalla RPC
 `asta_offri` (minimo, rilancio, chiusura, limite, lock sul lotto), non si
@@ -63,7 +65,7 @@ anteprima.jpg   immagine di anteprima per la condivisione del link
 img/            le 13 foto degli articoli, 1000x750, sfondo comune
 asta.html       pagina dell'asta (/asta), con asta.js
 asta.sql        lotti e basi d'asta, iscritti, offerte, avvisi e pulizia
-img/asta/       42 foto dei lotti, 600x800, NN.jpg = lotto NN, scontornate
+img/asta/       47 foto dei lotti originali, 600x800, NN.jpg = lotto NN, scontornate
                 (maschera Vision di macOS) su sfondo 236,232,223 come img/
 privacy.html    informativa privacy (art. 13 GDPR), con parti [DA COMPLETARE]
 LEGGIMI.md      le stesse istruzioni, in forma discorsiva

@@ -17,7 +17,8 @@ gestione.sql    listino, stati dei pre-ordini e accesso alla gestione (punto 7)
 asta.html       la pagina dell'asta di beneficenza (/asta), con asta.js
 asta.sql        lotti, iscritti, offerte e avvisi dell'asta (punto 8)
 privacy.html    informativa sulla privacy (/privacy), per pre-ordini e asta
-img/asta/       le 42 foto dei lotti, numerate come i lotti
+img/asta/       le 47 foto dei lotti, numerate come i lotti (le copie usano
+                quella dell'originale)
 stemma.svg      lo stemma, usato anche come icona della scheda del browser
 anteprima.jpg   immagine che compare quando il link viene condiviso
 img/            le 13 foto degli articoli
@@ -179,7 +180,7 @@ come Site URL `https://asspp-giovani.vercel.app` e aggiungi
 
 ## 8. Asta di beneficenza
 
-La pagina `/asta` mostra i 42 lotti con foto, base d'asta, numero di offerte e
+La pagina `/asta` mostra i 59 lotti con foto, base d'asta, numero di offerte e
 offerta più alta, **mai il nome di chi l'ha fatta**. Per offrire bisogna
 registrarsi (nome, cognome, email, telefono, password) e confermare l'email.
 Ogni offerta passa da una conferma con spunta e non si può ritirare né

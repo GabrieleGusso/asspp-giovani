@@ -81,9 +81,9 @@ insert into public.asta_lotti (numero, categoria, titolo, descrizione, provenien
   (8, 'Arte sacra', 'Icona Sacra di Sant''Antonio da Padova',
    'Icona su tavola con sfondo in foglia d''oro lavorata a sbalzo lungo i bordi, raffigurante Sant''Antonio da Padova con il saio francescano mentre tiene in braccio Gesù Bambino e un giglio bianco.',
    '', 25),
-  (9, 'Gioielleria e accessori', 'Due set di Gemelli da Polso Argentati con Incisione Guardia di Finanza',
-   'Due coppie di gemelli da polso rettangolari in metallo argentato lucido con incisione stilizzata a rilievo (GDF), presentati nella loro scatola rigida nera completa di custodia morbida coordinata.',
-   'Donato dal comando generale della Guardia di Finanza di Roma.', 25),
+  (9, 'Gioielleria e accessori', 'Gemelli da Polso Argentati con Incisione Guardia di Finanza',
+   'Una coppia di gemelli da polso rettangolari in metallo argentato lucido con incisione stilizzata a rilievo (GDF), nella sua scatola rigida nera con custodia morbida coordinata. Ci sono due set uguali, all''asta come lotti separati: la foto li mostra entrambi.',
+   'Donato dal comando generale della Guardia di Finanza di Roma.', 15),
   (10, 'Oggetti commemorativi', 'Trofeo Commemorativo "Expo 2030 Riyadh"',
    'Scultura da tavolo in cristallo trasparente e metallo dorato con rilievi aurei al centro e logo ufficiale di Expo 2030 Riyadh, Saudi Arabia. Accompagnata dal cofanetto rigido verde scuro con motivi geometrici e stampa in oro.',
    'Cimelio donato dall''Arabia Saudita riservato ai paesi ospitati nell''Expo 2030 di Riyad.', 60),
@@ -105,9 +105,9 @@ insert into public.asta_lotti (numero, categoria, titolo, descrizione, provenien
   (16, 'Gioielleria e argenteria', 'Medaglia Ovale in Argento (Gioielleria Claudio Grilli)',
    'Pendente ovale in argento finemente inciso a rilievo con soggetto religioso mariano, legato a un fiocco in raso marrone all''interno del cofanetto della Gioielleria Claudio Grilli di Sant''Angelo Lodigiano.',
    '', 25),
-  (17, 'Oggettistica e bomboniere', 'Due Set di Statuine di Angeli in Ceramica Opaca',
-   'Due piccole sculture bianche a finitura opaca raffiguranti angioletti con un fiore in mano (due confezionate singolarmente in buste trasparenti con laccetto oro e due in scatola di acetato).',
-   '', 8),
+  (17, 'Oggettistica e bomboniere', 'Coppia di Statuine di Angeli in Ceramica Opaca (in bustine trasparenti)',
+   'Due piccole sculture bianche a finitura opaca raffiguranti angioletti con un fiore in mano, confezionate singolarmente in buste trasparenti con laccetto oro. L''altra coppia, in scatola di acetato, e all''asta come lotto separato: la foto le mostra entrambe.',
+   '', 5),
   (18, 'Sport e tempo libero', 'Borraccia Termica Ufficiale Atalanta B.C.',
    'Borraccia termica gialla in acciaio inox con isolamento sottovuoto e rivestimento interno in rame, personalizzata con lo stemma Atalanta 1907.',
    '', 12),
@@ -182,12 +182,31 @@ insert into public.asta_lotti (numero, categoria, titolo, descrizione, provenien
    'Dono dal comando generale dei Carabinieri di Roma. Oggetto da collezione.', 10),
   (42, 'Musica e collezionismo istituzionale', 'Vinile e CD "Il Centenario della Banda Musicale dell''Arma dei Carabinieri" (Sanremo 2020)',
    'Edizione celebrativa sigillata comprensiva di disco in vinile LP e CD dedicati all''esibizione del Centenario della Banda Musicale dell''Arma dei Carabinieri al Festival di Sanremo 2020.',
-   'Dono dal comando generale dei Carabinieri di Roma. Oggetto da collezione.', 25)
+   'Dono dal comando generale dei Carabinieri di Roma. Oggetto da collezione.', 25),
+  -- Vini dell'Abbazia: base = prezzo dello shop dell'Abbazia; tre bottiglie
+  -- ciascuno (le due copie si creano piu sotto, con la stessa foto).
+  (43, 'Vini dell''Abbazia di Monte Oliveto Maggiore', 'Vino "Monaco Rosso" Toscana IGT (0,75 l)',
+   'Rosso da uve Cabernet Sauvignon, Sangiovese e Merlot, affinato 12 mesi in tonneaux di rovere francese. Colore rubino, profumo erbaceo con frutta rossa e spezie dolci. Dall''azienda agricola dell''Abbazia di Monte Oliveto Maggiore (Asciano, Siena); tre bottiglie, all''asta come lotti separati.',
+   '', 25),
+  (44, 'Vini dell''Abbazia di Monte Oliveto Maggiore', 'Vino "1319" Toscana IGT (0,75 l)',
+   'Rosso da uve Cabernet Sauvignon, Sangiovese e Merlot, affinato 12 mesi in botti di rovere di Slavonia e tonneaux e 6 mesi in bottiglia. Complesso, con note di vaniglia, tabacco e spezie: per carni rosse e selvaggina, o da meditazione. Dall''azienda agricola dell''Abbazia di Monte Oliveto Maggiore (Asciano, Siena); tre bottiglie, all''asta come lotti separati.',
+   '', 25),
+  (45, 'Vini dell''Abbazia di Monte Oliveto Maggiore', 'Vino "Cœnobium" Grance Senesi DOC (0,75 l)',
+   'Rosso da uve Sangiovese, in prevalenza, e Merlot, affinato almeno 6 mesi in bottiglia. Dall''azienda agricola dell''Abbazia di Monte Oliveto Maggiore (Asciano, Siena); tre bottiglie, all''asta come lotti separati.',
+   '', 14),
+  (46, 'Vini dell''Abbazia di Monte Oliveto Maggiore', 'Vino "Sancte Benedicte" Toscana Rosso IGT (0,75 l)',
+   'Rosso da uve Sangiovese, affinato 6 mesi in acciaio. Dall''azienda agricola dell''Abbazia di Monte Oliveto Maggiore (Asciano, Siena); tre bottiglie, all''asta come lotti separati.',
+   '', 11),
+  (47, 'Vini dell''Abbazia di Monte Oliveto Maggiore', 'Vino "In Albis" Vermentino Toscana IGT (0,75 l)',
+   'Bianco da uve Vermentino, fresco e minerale, con note di frutta a polpa bianca. Premiato al Premio Vermentino 2024. Dall''azienda agricola dell''Abbazia di Monte Oliveto Maggiore (Asciano, Siena); tre bottiglie, all''asta come lotti separati.',
+   '', 14)
 -- Rieseguire il file aggiorna categorie, descrizioni e provenienze ma non i
--- nomi e le basi d'asta, che si cambiano dal gestionale.
+-- nomi e le basi d'asta, che si cambiano dal gestionale. Non tocca i lotti
+-- duplicati dal gestionale, ne 9 e 17, divisi piu sotto solo se senza offerte.
 on conflict (numero) do update set
   categoria = excluded.categoria, descrizione = excluded.descrizione,
-  provenienza = excluded.provenienza;
+  provenienza = excluded.provenienza
+  where public.asta_lotti.copia_di is null and public.asta_lotti.numero not in (9, 17);
 
 alter table public.asta_lotti enable row level security;
 revoke all on table public.asta_lotti from anon, authenticated;
@@ -564,6 +583,71 @@ revoke all on function public.asta_elimina_copia(integer) from public, anon;
 grant execute on function public.asta_duplica_lotto(integer) to authenticated;
 grant execute on function public.asta_elimina_copia(integer) to authenticated;
 grant execute on function public.asta_annulla_offerta(bigint, text) to authenticated;
+
+-- --------------------------------------------------------------------------
+-- Un pezzo per lotto
+-- --------------------------------------------------------------------------
+-- I lotti 9 e 17 contenevano due set uguali: diventano un set ciascuno, con
+-- una copia (stessa foto), ma solo se nessuno ha ancora offerto, perche chi ha
+-- offerto lo ha fatto per entrambi. Le bottiglie dell'Abbazia sono tre per
+-- vino: l'originale (43-47) e due copie. Le copie prendono il primo numero
+-- libero, come quelle fatte dal gestionale. Rieseguire non crea doppioni.
+do $$
+declare
+  v integer;
+begin
+  perform pg_advisory_xact_lock(hashtext('asta_duplica_lotto'));
+
+  if not exists (select 1 from public.asta_offerte where lotto = 9)
+     and not exists (select 1 from public.asta_lotti where copia_di = 9)
+     and exists (select 1 from public.asta_lotti where numero = 9 and titolo in (
+           'Due set di Gemelli da Polso Argentati con Incisione Guardia di Finanza',
+           'Gemelli da Polso Argentati con Incisione Guardia di Finanza')) then
+    update public.asta_lotti
+       set titolo = 'Gemelli da Polso Argentati con Incisione Guardia di Finanza',
+           descrizione = 'Una coppia di gemelli da polso rettangolari in metallo argentato lucido con incisione stilizzata a rilievo (GDF), nella sua scatola rigida nera con custodia morbida coordinata. Ci sono due set uguali, all''asta come lotti separati: la foto li mostra entrambi.',
+           base = 15
+     where numero = 9;
+    insert into public.asta_lotti (numero, categoria, titolo, descrizione, provenienza, base, attivo, copia_di)
+    select (select max(numero) + 1 from public.asta_lotti), categoria, titolo, descrizione, provenienza, base, true, 9
+      from public.asta_lotti where numero = 9;
+  elsif exists (select 1 from public.asta_lotti where numero = 9 and titolo like 'Due set%') then
+    raise warning 'Il lotto 9 ha gia offerte: resta un lotto unico con due set.';
+  end if;
+
+  if not exists (select 1 from public.asta_offerte where lotto = 17)
+     and not exists (select 1 from public.asta_lotti where copia_di = 17)
+     and exists (select 1 from public.asta_lotti where numero = 17 and titolo in (
+           'Due Set di Statuine di Angeli in Ceramica Opaca',
+           'Coppia di Statuine di Angeli in Ceramica Opaca (in bustine trasparenti)')) then
+    update public.asta_lotti
+       set titolo = 'Coppia di Statuine di Angeli in Ceramica Opaca (in bustine trasparenti)',
+           descrizione = 'Due piccole sculture bianche a finitura opaca raffiguranti angioletti con un fiore in mano, confezionate singolarmente in buste trasparenti con laccetto oro. L''altra coppia, in scatola di acetato, e all''asta come lotto separato: la foto le mostra entrambe.',
+           base = 5
+     where numero = 17;
+    insert into public.asta_lotti (numero, categoria, titolo, descrizione, provenienza, base, attivo, copia_di)
+    select (select max(numero) + 1 from public.asta_lotti), categoria,
+           'Coppia di Statuine di Angeli in Ceramica Opaca (in scatola di acetato)',
+           'Due piccole sculture bianche a finitura opaca raffiguranti angioletti con un fiore in mano, in scatola di acetato. L''altra coppia, in bustine trasparenti, e all''asta come lotto separato: la foto le mostra entrambe.',
+           provenienza, 5, true, 17
+      from public.asta_lotti where numero = 17;
+  elsif exists (select 1 from public.asta_lotti where numero = 17 and titolo like 'Due Set%') then
+    raise warning 'Il lotto 17 ha gia offerte: resta un lotto unico con due set.';
+  end if;
+
+  for v in 43..47 loop
+    if not exists (select 1 from public.asta_lotti where numero = v and copia_di is null and titolo like 'Vino %') then
+      raise warning 'Il lotto % non e il vino previsto (numero gia usato da un duplicato?): copie non create.', v;
+      continue;
+    end if;
+    while (select count(*) from public.asta_lotti where copia_di = v) < 2 loop
+      insert into public.asta_lotti (numero, categoria, titolo, descrizione, provenienza, base, attivo, copia_di)
+      select (select max(numero) + 1 from public.asta_lotti), categoria, titolo, descrizione, provenienza, base, true, v
+        from public.asta_lotti where numero = v;
+    end loop;
+  end loop;
+end;
+$$;
 
 -- --------------------------------------------------------------------------
 -- 4. Coda degli avvisi "offerta superata". Usa la stessa Edge Function e lo
