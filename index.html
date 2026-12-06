@@ -84,6 +84,18 @@ main .wrap{padding-block:34px 10px}
 .scheda .riga{display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin-top:7px}
 .prezzo{font-family:var(--display); font-size:19px; color:var(--oro); font-variant-numeric:tabular-nums}
 .azione{font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--inchiostro-2)}
+/* Telefono: due schede per riga, piu compatte */
+@media (max-width:560px){
+  .griglia{grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px}
+  .scheda .corpo{padding:9px 10px 10px; gap:2px}
+  .scheda h3{font-size:16px}
+  .scheda .fin{font-size:11.5px; min-height:0; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+  .griglia > li{display:flex}
+  .scheda .riga{margin-top:auto; padding-top:5px}
+  .scheda .prezzo{font-size:17px}
+  .scheda .azione{display:none}
+  .pallino{top:6px; right:6px}
+}
 .pallino{position:absolute; top:10px; right:10px; min-width:26px; height:26px; padding:0 7px; border-radius:13px;
          background:var(--inchiostro); color:var(--carta); font-size:12.5px; font-weight:600;
          display:flex; align-items:center; justify-content:center; font-variant-numeric:tabular-nums}

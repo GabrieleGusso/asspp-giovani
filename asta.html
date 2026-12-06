@@ -121,6 +121,36 @@ main .wrap{padding-block:30px 40px}
 .scheda .prezzo{margin-top:auto; padding-top:10px; display:flex; justify-content:space-between; align-items:baseline; gap:8px}
 .scheda .prezzo .v{font-family:var(--display); font-size:21px; color:var(--oro); font-variant-numeric:tabular-nums; white-space:nowrap}
 .scheda .prezzo .e{font-size:12px; color:var(--inchiostro-2); text-align:right}
+/* Vista a elenco: colpo d'occhio su tutti i lotti */
+.griglia.elenco{grid-template-columns:repeat(auto-fill, minmax(340px,1fr)); gap:8px}
+.griglia.elenco .scheda{flex-direction:row; align-items:stretch}
+.griglia.elenco .scheda:hover{transform:none}
+.griglia.elenco .scheda img{width:72px; flex:none; align-self:center}
+.griglia.elenco .corpo{padding:8px 12px; gap:2px; justify-content:center; min-width:0}
+.griglia.elenco h3{font-size:16px}
+.griglia.elenco .prezzo{padding-top:3px}
+.griglia.elenco .prezzo .v{font-size:17px}
+.griglia.elenco .segno.dono{display:none}
+.griglia.elenco .segni:not(:has(.segno:not(.dono))){display:none}
+.strumenti .vista{flex:none}
+/* Torna ai filtri */
+.su{position:fixed; right:16px; bottom:16px; z-index:25; padding:10px 16px; border-radius:999px; background:var(--inchiostro); color:var(--carta);
+    font-size:13.5px; font-weight:500; text-decoration:none; box-shadow:var(--ombra)}
+.su:focus-visible{outline:2px solid var(--oro); outline-offset:2px}
+/* Telefono: due schede per riga, piu compatte */
+@media (max-width:560px){
+  .griglia{grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px}
+  .griglia.elenco{grid-template-columns:1fr}
+  .scheda .corpo{padding:9px 10px 10px; gap:3px}
+  .scheda .numero{font-size:10.5px; letter-spacing:.1em}
+  .scheda h3{font-size:15.5px; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden}
+  .griglia.elenco h3{-webkit-line-clamp:2}
+  .scheda .prezzo{flex-wrap:wrap; gap:0 6px; padding-top:6px}
+  .scheda .prezzo .v{font-size:17px}
+  .scheda .prezzo .e{font-size:11px; text-align:left}
+  .scheda .segno{font-size:10.5px; padding:2px 7px}
+  .strumenti input[type=search]{max-width:none}
+}
 .allarme{margin:16px 0 0; font-size:13.5px; color:var(--rosso); border:1px solid var(--rosso); border-radius:var(--raggio); padding:12px 16px}
 .vuoto{padding:36px 16px; text-align:center; color:var(--inchiostro-2); border:1px dashed var(--filo); border-radius:var(--raggio)}
 
@@ -258,14 +288,20 @@ footer.piede .motto{margin-bottom:6px}
     </section>
 
     <div style="height:28px"></div>
-    <div class="strumenti">
+    <div class="strumenti" id="strumenti">
       <div class="filtri" id="filtri" role="group" aria-label="Quali lotti mostrare"></div>
       <input type="search" id="cerca" placeholder="Cerca un oggetto" aria-label="Cerca un oggetto">
+      <div class="filtri vista" role="group" aria-label="Come mostrare i lotti">
+        <button class="filtro" type="button" data-vista="schede" aria-pressed="true">Schede</button>
+        <button class="filtro" type="button" data-vista="elenco" aria-pressed="false">Elenco</button>
+      </div>
     </div>
     <h2 class="sezione" id="titolo-catalogo">I lotti</h2>
     <ul class="griglia" id="griglia"></ul>
   </div>
 </main>
+
+<a class="su" id="su" href="#strumenti" hidden>&uarr; Lotti</a>
 
 <section class="regolamento" id="regolamento" aria-labelledby="reg-titolo">
   <div class="wrap gutter">

@@ -331,6 +331,33 @@
 
   $("cerca").addEventListener("input", function(){ cerca = this.value.trim().toLowerCase(); disegna(); });
 
+  /* Schede o elenco, e il pulsante per tornare ai filtri */
+  Array.prototype.forEach.call(document.querySelectorAll("[data-vista]"), function(b){
+    b.addEventListener("click", function(){
+      var elenco = b.getAttribute("data-vista") === "elenco";
+      $("griglia").classList.toggle("elenco", elenco);
+      Array.prototype.forEach.call(document.querySelectorAll("[data-vista]"), function(x){
+        x.setAttribute("aria-pressed", x === b ? "true" : "false");
+      });
+    });
+  });
+  (function(){
+    var su = $("su"), strumenti = $("strumenti"), finoA = $("regolamento"), atteso = false;
+    var mostraSu = function(){
+      atteso = false;
+      var h = window.innerHeight;
+      su.hidden = !(strumenti.getBoundingClientRect().bottom < 0 && finoA.getBoundingClientRect().top > h);
+    };
+    window.addEventListener("scroll", function(){ if (!atteso){ atteso = true; requestAnimationFrame(mostraSu); } }, { passive: true });
+    su.addEventListener("click", function(e){
+      e.preventDefault();
+      var barra = document.querySelector(".conto");
+      var y = strumenti.getBoundingClientRect().top + window.scrollY - (barra ? barra.offsetHeight : 0) - 12;
+      window.scrollTo({ top: y, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      var primo = strumenti.querySelector("button"); if (primo) primo.focus({ preventScroll: true });
+    });
+  })();
+
   /* ---------------------------------------------------------------- Pannello del lotto */
 
   var velo = null, ultimoFocus = null;
