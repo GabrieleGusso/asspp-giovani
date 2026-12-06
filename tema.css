@@ -1,0 +1,158 @@
+/* Tema comune di merchandising e asta: i colori istituzionali (blu, rosso, oro)
+   portati a piena forza. Si carica dopo lo stile di ogni pagina e ne sovrascrive
+   colori, forme e profondita; struttura e comportamento restano nelle pagine. */
+:root{
+  --blu:#1F3A8A; --blu-scuro:#14275E; --blu-tenue:#E8EEFA;
+  --rosso:#C8102E; --rosso-scuro:#A00C24; --rosso-pieno:#C8102E;
+  --oro:#9C6E12; --oro-vivo:#E8B840;
+  --carta:#F7F5F0; --carta-2:#EDF1F9; --scheda:#FFFFFF;
+  --inchiostro:#14203F; --inchiostro-2:#4F5973; --filo:#D9E0EE;
+  --ombra:0 1px 2px rgba(20,39,94,.07), 0 10px 28px rgba(20,39,94,.10);
+  --ombra-su:0 2px 4px rgba(20,39,94,.08), 0 12px 24px rgba(20,39,94,.16);
+  --raggio:12px; --raggio-grande:20px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --blu:#1F3A8A; --blu-scuro:#0B1640; --blu-tenue:#18224A;
+    --rosso:#FF6B7D; --rosso-scuro:#A00C24; --rosso-pieno:#C8102E;
+    --oro:#E8B840; --oro-vivo:#F0C75A;
+    --carta:#0C1230; --carta-2:#121A3E; --scheda:#172150;
+    --inchiostro:#EEF1FA; --inchiostro-2:#AEB6CF; --filo:#28336A;
+    --ombra:0 1px 2px rgba(0,0,0,.4), 0 10px 28px rgba(0,0,0,.35);
+    --ombra-su:0 2px 4px rgba(0,0,0,.45), 0 12px 24px rgba(0,0,0,.5);
+  }
+}
+::selection{background:var(--oro-vivo); color:#14203F}
+html{accent-color:var(--rosso); scrollbar-color:var(--blu) transparent}
+
+/* Testata: campo blu pieno, stemma bianco, motto e filetto oro */
+header.testata{background:radial-gradient(120% 90% at 50% 0%, #2C4FAF 0%, var(--blu) 45%, var(--blu-scuro) 100%);
+  color:#fff; border-bottom:0; box-shadow:inset 0 -5px 0 var(--oro-vivo)}
+header.testata .wrap{padding-block:30px 46px}
+header.testata .stemma{color:#fff; width:92px; height:104px}
+header.testata .motto{color:var(--oro-vivo)}
+header.testata h1{color:#fff; font-size:clamp(32px,7vw,56px); font-weight:500; letter-spacing:-.01em}
+header.testata .sottotitolo{color:rgba(255,255,255,.86)}
+header.testata .filetto{background:var(--oro-vivo); width:72px; height:2px; opacity:1}
+
+nav.sezioni{background:rgba(255,255,255,.10); border-color:rgba(255,255,255,.28); margin-bottom:10px}
+nav.sezioni a{color:rgba(255,255,255,.88); padding:8px 18px}
+nav.sezioni a:hover{color:#fff; background:rgba(255,255,255,.12)}
+nav.sezioni a[aria-current="page"]{background:#fff; color:var(--blu-scuro)}
+nav.sezioni a:focus-visible{outline-color:var(--oro-vivo)}
+
+/* Titoli delle sezioni: voce piena, non etichetta */
+.sezione{font-size:clamp(24px,4.2vw,32px); letter-spacing:0; text-transform:none; color:var(--inchiostro); font-weight:500; gap:16px}
+.sezione::before{content:""; width:28px; height:4px; border-radius:2px; background:var(--rosso); flex:none}
+.sezione::after{background:var(--filo)}
+
+/* Schede: bianche, arrotondate, sollevate */
+.scheda{background:var(--scheda); border:1px solid var(--filo); border-radius:var(--raggio-grande); box-shadow:var(--ombra);
+  transition:transform .22s cubic-bezier(.2,.8,.2,1), box-shadow .22s ease, border-color .22s ease}
+.scheda:hover{transform:translateY(-4px); box-shadow:var(--ombra-su); border-color:var(--oro-vivo)}
+.scheda:active{transform:translateY(-1px)}
+.scheda img{transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.scheda:hover img{transform:scale(1.04)}
+.scheda h3{color:var(--inchiostro)}
+.prezzo, .scheda .prezzo .v{color:var(--rosso); font-weight:600}
+.scheda .numero{color:var(--blu); font-weight:600}
+@media (prefers-color-scheme: dark){ .scheda .numero{color:var(--oro)} }
+.azione{background:var(--blu); color:#fff; padding:5px 12px; border-radius:999px; font-size:11px; letter-spacing:.06em; font-weight:600}
+@media (prefers-color-scheme: dark){ .azione{background:var(--oro-vivo); color:#14203F} }
+.pallino{background:var(--rosso-pieno); color:#fff; box-shadow:0 2px 6px rgba(0,0,0,.2)}
+
+/* Pulsanti: pillole, rosso per agire */
+.btn{border-radius:999px; background:var(--rosso-pieno); border-color:var(--rosso-pieno); color:#fff; font-weight:600; letter-spacing:.01em;
+  transition:background-color .15s ease, transform .15s ease, box-shadow .15s ease}
+.btn:hover{opacity:1; background:var(--rosso-scuro); border-color:var(--rosso-scuro)}
+.btn:active{transform:translateY(1px)}
+.btn.secondario{background:transparent; color:var(--blu); border-color:var(--blu)}
+.btn.secondario:hover{background:var(--blu-tenue); color:var(--blu); border-color:var(--blu)}
+@media (prefers-color-scheme: dark){ .btn.secondario, .btn.secondario:hover{color:var(--inchiostro); border-color:var(--inchiostro-2)} }
+.btn.oro{background:var(--rosso-pieno); border-color:var(--rosso-pieno); color:#fff}
+.btn[disabled], .btn[disabled]:hover{background:var(--rosso-pieno); border-color:var(--rosso-pieno); transform:none}
+
+/* Campi e scelte */
+input[type=text], input[type=email], input[type=tel], input[type=password], input[type=search], textarea{
+  border-radius:10px; background:var(--scheda); border-color:var(--filo)}
+input:focus-visible, textarea:focus-visible{outline:2px solid var(--blu); outline-offset:1px; border-color:var(--blu)}
+.taglia{border-radius:999px; background:var(--scheda)}
+.taglia[aria-pressed="true"]{background:var(--blu); border-color:var(--blu); color:#fff}
+.stepper{border-radius:999px; background:var(--scheda)}
+
+/* Pannello del prodotto o del lotto */
+.velo{background:rgba(11,20,52,.62); backdrop-filter:blur(3px)}
+.pannello{border:0; border-radius:var(--raggio-grande) var(--raggio-grande) 0 0; box-shadow:var(--ombra-su)}
+@media (min-width:720px){ .pannello{border-radius:var(--raggio-grande)} }
+.chiudi-x{background:var(--scheda); box-shadow:var(--ombra)}
+
+/* Avvisi in cima */
+.nota, .regole-brevi{background:var(--scheda); border:1px solid var(--filo); border-radius:var(--raggio); box-shadow:var(--ombra)}
+
+/* Riepilogo fisso del merchandising: barra blu, azione rossa */
+.barra{background:var(--blu-scuro); color:#fff; border-top:0; box-shadow:0 -6px 20px rgba(0,0,0,.16)}
+.barra .conto .pezzi{color:rgba(255,255,255,.78)}
+.barra .conto .tot{color:#fff}
+.barra .btn[disabled]{background:rgba(255,255,255,.16); border-color:transparent; color:rgba(255,255,255,.7); opacity:1}
+
+/* Modulo del pre-ordine e regolamento: fondo azzurro tenue */
+.modulo, .regolamento{background:var(--carta-2); border-top:0}
+.riquadro-esito{background:var(--scheda); border-color:var(--oro-vivo); border-radius:var(--raggio)}
+
+/* Asta: barra dell'account, cifre essenziali, filtri a pillola */
+.conto:not(.barra .conto){background:color-mix(in srgb, var(--carta) 88%, transparent); backdrop-filter:blur(8px); border-bottom-color:var(--filo)}
+.essenziale{border:0; background:transparent; gap:12px}
+.essenziale div{background:var(--scheda); border:1px solid var(--filo); border-radius:var(--raggio); box-shadow:var(--ombra)}
+.essenziale b{color:var(--blu)}
+@media (prefers-color-scheme: dark){ .essenziale b{color:var(--oro)} }
+.area{background:var(--scheda); border-color:var(--filo); border-radius:var(--raggio-grande); box-shadow:var(--ombra)}
+.filtri{border:0; gap:6px; padding:2px; border-radius:0}
+.filtro, .filtro:last-child{border:1px solid var(--filo); border-radius:999px; background:var(--scheda); color:var(--inchiostro); font-weight:500}
+.filtro:hover{border-color:var(--blu)}
+.filtro[aria-pressed="true"]{background:var(--blu); border-color:var(--blu); color:#fff}
+.segno.dono{background:#FBF3DC; border-color:#E8CD7E; color:#7A5609}
+@media (prefers-color-scheme: dark){ .segno.dono{background:transparent; color:var(--oro); border-color:var(--oro)} }
+.quadro{border:0; background:transparent; gap:8px}
+.quadro div{background:var(--carta-2); border-radius:10px}
+.quadro div:nth-child(1) b{color:var(--blu)}
+.quadro div:nth-child(2) b{color:var(--rosso)}
+@media (prefers-color-scheme: dark){ .quadro div:nth-child(1) b{color:var(--oro)} }
+.importo{border-radius:999px; background:var(--scheda)}
+.provenienza{border-left-color:var(--oro-vivo)}
+.schede-accesso button[aria-selected="true"]{border-bottom-color:var(--rosso)}
+dialog{border:0; border-radius:var(--raggio-grande); box-shadow:var(--ombra-su)}
+dialog::backdrop{background:rgba(11,20,52,.62)}
+.nota-spam{border-radius:var(--raggio); background:var(--carta-2)}
+.su{background:var(--rosso-pieno); box-shadow:0 6px 18px rgba(0,0,0,.22)}
+.messaggio{border-radius:999px}
+
+/* Invito all'altra sezione: campo rosso pieno */
+section.altra{background:linear-gradient(135deg, var(--rosso) 0%, #9E0B23 100%); color:#fff; border-top:0}
+section.altra .wrap{padding-block:44px}
+section.altra h2{color:#fff; font-size:clamp(26px,4.5vw,34px)}
+section.altra p{color:rgba(255,255,255,.88); font-size:15px}
+section.altra a{background:#fff; color:var(--rosso-scuro); border-radius:999px; padding:13px 24px; font-weight:600; font-size:15px;
+  box-shadow:0 6px 18px rgba(0,0,0,.18); transition:transform .15s ease, box-shadow .15s ease}
+section.altra a:hover{background:#fff; transform:translateY(-2px); box-shadow:0 10px 24px rgba(0,0,0,.24)}
+section.altra a:focus-visible{outline-color:#fff}
+
+/* Piede blu */
+footer.piede{background:var(--blu-scuro); color:rgba(255,255,255,.78); border-top:0}
+footer.piede .wrap{color:rgba(255,255,255,.78); padding-block:28px 34px}
+footer.piede .motto{color:var(--oro-vivo)}
+footer.piede a{color:#fff}
+body:has(.barra){padding-bottom:0}
+body:has(.barra) footer.piede .wrap{padding-bottom:calc(130px + env(safe-area-inset-bottom,0px))}
+
+/* Telefono */
+@media (max-width:560px){
+  header.testata .wrap{padding-block:22px 34px; gap:10px}
+  header.testata .stemma{width:70px; height:80px}
+  .scheda{border-radius:16px}
+  .sezione::before{width:20px}
+  .scheda:hover{transform:none}
+  .scheda:hover img{transform:none}
+}
+@media (prefers-reduced-motion: reduce){
+  .scheda:hover, .scheda:hover img, section.altra a:hover{transform:none}
+}

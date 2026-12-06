@@ -1,0 +1,34 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "createdAt": "2026-12-06T06:46:08.936Z",
+        "reason": "Agent: Inter e il font del sito, ospitato in fonts/, gia in uso prima del ridisegno"
+      },
+      {
+        "rule": "hero-eyebrow-chip",
+        "value": "*",
+        "files": [
+          "asta.html",
+          "index.html"
+        ],
+        "createdAt": "2026-12-06T06:46:08.972Z",
+        "reason": "Agent: e il motto dell'Associazione (Fide constamus avita), parte dell'identita"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "asta.html",
+          "index.html"
+        ],
+        "createdAt": "2026-12-06T06:46:09.005Z",
+        "reason": "Agent: fasce a tutta larghezza; il margine interno sta in .wrap.gutter, falso positivo del controllo statico"
+      }
+    ]
+  }
+}

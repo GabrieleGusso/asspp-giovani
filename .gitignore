@@ -1,3 +1,5 @@
 .DS_Store
 .vercel
 node_modules/
+.impeccable/hook.cache.json
+.impeccable/config.local.json

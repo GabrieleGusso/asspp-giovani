@@ -51,6 +51,8 @@ e CSV per la serata. `privacy.html` e l'informativa unica per pre-ordini e asta.
 ```
 index.html      la pagina: struttura e stile
 app.js          prodotti, taglie e logica, con SUPABASE_URL e SUPABASE_KEY in cima
+tema.css        tema comune di index e asta (blu, rosso, oro a piena forza), caricato
+                dopo lo stile della pagina e prevalente su colori e forme
 vercel.json     header di sicurezza, tra cui la Content-Security-Policy
 fonts/          EB Garamond e Inter, ospitati qui, con le licenze OFL
 email.sql       stato delle email sulla riga, limite di invii, segreto nel Vault

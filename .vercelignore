@@ -2,3 +2,4 @@
 supabase/
 *.sql
 *.md
+.impeccable/
