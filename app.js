@@ -199,7 +199,7 @@
     var h = document.createElement("h2"); h.textContent = p.nome; dentro.appendChild(h);
     var d = document.createElement("p"); d.className = "descr"; d.textContent = p.descr; dentro.appendChild(d);
     var s = document.createElement("p"); s.className = "spec"; s.textContent = p.spec; dentro.appendChild(s);
-    var pr = document.createElement("span"); pr.className = "prezzo"; pr.textContent = euro(p.prezzo) + " per i soci";
+    var pr = document.createElement("span"); pr.className = "prezzo"; pr.textContent = euro(p.prezzo);
     dentro.appendChild(pr);
 
     var tagliaScelta = null, bottoniTaglia = [];
